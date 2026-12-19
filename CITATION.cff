@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "Please cite the software and include the release or commit you used."
+type: software
+title: "Lévy integration in Lean"
+authors:
+  - family-names: "Jiménez"
+    given-names: "Juan J."
+programming-languages:
+  - Lean
