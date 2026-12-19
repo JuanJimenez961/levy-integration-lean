@@ -4,6 +4,12 @@
 
 This Lean 4 library constructs the integral of a real predictable field against a homogeneous pure-jump Lévy basis with deterministic drift. Its main theorem, [`Noise.daniell_criterion`](LevyIntegration/DaniellCriterion.lean#L23), gives **necessary and sufficient conditions** for integrability. The Daniell extension, a limit of jump cutoffs and the localized Lévy–Itô decomposition give the same random variable almost surely.
 
+## Disclosure
+
+This project formalizes well-established results from the mathematical literature on stochastic integration with respect to Lévy bases. It makes no claim of introducing new mathematical results or extending the existing theory.
+
+The primary goal of this formalization is to provide a unified, rigorous, and internally consistent treatment of the theory, with explicit mathematical assumptions and machine-checked proofs in Lean 4. It also aims to provide a reusable foundation for the formal verification of results in stochastic calculus and the theory of stochastic partial differential equations (SPDEs).
+
 [Build and check](#build-and-check) · [Integrability](#integrability-criterion) · [Laws](#linearity-and-deterministic-laws) · [Moments](#moment-estimates) · [Stopping](#integral-processes-and-stopping) · [White noise](#centered-white-noise) · [Colored noise](#spatially-colored-noise) · [Complete index](#complete-declaration-index) · [References and credits](#references-and-credits)
 
 ## Build and check
