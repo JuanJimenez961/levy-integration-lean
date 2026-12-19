@@ -5,5 +5,5 @@ title: "Lévy integration in Lean"
 authors:
   - family-names: "Jiménez"
     given-names: "Juan J."
-programming-languages:
+keywords:
   - Lean

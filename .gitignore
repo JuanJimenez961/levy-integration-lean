@@ -5,5 +5,7 @@
 *.olean.server
 *.trace
 .DS_Store
+._*
+__MACOSX/
 __pycache__/
 *.pyc
