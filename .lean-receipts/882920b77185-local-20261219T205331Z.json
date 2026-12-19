@@ -1,6 +1,6 @@
 {
   "schema": "lower-receipt/1",
-  "commit": "411e53b9fd26e1170ab00100390939eced151971",
+  "commit": "882920b77185e13e1202fd6cc0df665f3ef66c70",
   "lean_toolchain": "leanprover/lean4:v4.36.0",
   "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "sorry_count": 0,
@@ -9,8 +9,8 @@
     "Quot.sound",
     "propext"
   ],
-  "report_sha256": "9d81b0ff664d7891e0e8b3573943a3785927a5ea95b737a957c566961b3a565d",
-  "job_id": "local-macos-20261219T193955Z",
+  "report_sha256": "f7a6cf5c2d729f80303fbd056aa0d871186c3cb73af0dce0966851b8359bbf67",
+  "job_id": "local-20261219T205331Z",
   "checker": "lake build LevyIntegration + tracked Lean source scan + lake lean Audit.lean",
-  "generated_at": "2026-12-19T19:40:50+00:00"
+  "generated_at": "2026-12-19T20:55:26+00:00"
 }
