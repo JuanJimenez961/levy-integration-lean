@@ -1007,7 +1007,7 @@ The labels above point to the specific results compared with Lean. Where a prepr
 
 Juan J. Jiménez guided the mathematical formalization, with assistance from Astra 6.3.
 
-I acknowledge the use of [stablePAM-lean v1.0.1](https://github.com/JuanJimenez961/stablePAM-lean/releases/tag/v1.0.1) by Juan J. Jiménez and Barkat Mian. The [companion paper](https://arxiv.org/abs/2612.19663) has DOI [10.48550/arXiv.2612.19663](https://doi.org/10.48550/arXiv.2612.19663).
+I acknowledge the use of [stablePAM-lean v1.0.1](https://github.com/JuanJimenez961/stablePAM-lean/releases/tag/v1.0.1) by Juan J. Jiménez and Barkat Mian, archived on Zenodo under DOI [10.5281/zenodo.25112976](https://doi.org/10.5281/zenodo.25112976). The [companion paper](https://arxiv.org/abs/2612.19663) has DOI [10.48550/arXiv.2612.19663](https://doi.org/10.48550/arXiv.2612.19663).
 
 I used Le Chen’s [lean-pkg](https://github.com/lean-pkg/lean-pkg) to validate the build and axiom receipt described [above](#audit-with-lean-pkg). The Zenodo DOI for all versions is [10.5281/zenodo.23272098](https://doi.org/10.5281/zenodo.23272098).
 
