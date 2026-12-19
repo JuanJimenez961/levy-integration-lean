@@ -19,6 +19,21 @@ sh scripts/verify.sh
 
 **What verification establishes.** Lean checks the proofs under the hypotheses in the source. The comparison with the papers below is a mathematical reading of those statements. The model assumes the existence and conditional law of the driving Poisson random measure. Constructing that probability space and verifying the cited papers in full are outside the scope of the library.
 
+### Audit with lean-pkg
+
+We used [lean-pkg 0.33.0](https://github.com/lean-pkg/lean-pkg/tree/c160a4b878288bfeaa75a2e786ca8f5febc2edae) to validate the **build and axiom receipt** for this library. The [receipt and verification log](.lean-receipts/) bind a clean build, a scan for unfinished proofs and the axiom audit to a specific commit, Lean toolchain and Mathlib revision. The scan found no proof placeholders. All 1,253 audited declarations use only the permitted axioms listed above.
+
+With lean-pkg installed, run the following from the repository root to validate the recorded evidence. The first command selects the latest commit that changed anything outside the evidence directory.
+
+```sh
+commit=$(git log -1 --format=%H -- . ':(exclude).lean-receipts/**')
+lean-pkg receipt check --repo . --name levy-integration-lean --commit "$commit" --evidence-only
+```
+
+In a separate check, NanoDa, con-ron in verified mode and Lean’s checker accepted an export containing all 473 public theorems and their dependencies. Replay checks the proofs against their exported statements. The [lean-pkg comparator](https://github.com/lean-pkg/lean-pkg/blob/c160a4b878288bfeaa75a2e786ca8f5febc2edae/docs/comparator.md) also compares those statements with an independently specified challenge. This audit has no comparator receipt.
+
+### Using the criterion
+
 ```lean
 import LevyIntegration
 
@@ -988,7 +1003,13 @@ The labels above point to the specific results compared with Lean. Where a prepr
 
 **Juan J. Jiménez.** *Lévy integration in Lean*. Lean 4 software. Include the release or commit used, as requested in [CITATION.cff](CITATION.cff). Please cite the underlying mathematical sources above for the results you use.
 
+### Acknowledgments
+
 Juan J. Jiménez guided the mathematical formalization, with assistance from Astra 6.3.
+
+I acknowledge the use of [stablePAM-lean v1.0.1](https://github.com/JuanJimenez961/stablePAM-lean/releases/tag/v1.0.1) by Juan J. Jiménez and Barkat Mian. The [companion paper](https://arxiv.org/abs/2612.19663) has DOI [10.48550/arXiv.2612.19663](https://doi.org/10.48550/arXiv.2612.19663).
+
+I used Le Chen’s [lean-pkg](https://github.com/lean-pkg/lean-pkg) to validate the build and axiom receipt described [above](#audit-with-lean-pkg). The Zenodo DOI for all versions is [10.5281/zenodo.23272098](https://doi.org/10.5281/zenodo.23272098).
 
 The formalization builds on [Lean](https://lean-lang.org/) and [Mathlib](https://github.com/leanprover-community/mathlib4). Credit for the proof assistant, the mathematical foundations used here and the supporting tactics goes to their contributors.
 
