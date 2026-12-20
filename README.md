@@ -2,6 +2,8 @@
 
 **Juan J. Jiménez**
 
+[![DOI 10.5281/zenodo.25430055 (v1.0.0)](https://zenodo.org/badge/DOI/10.5281/zenodo.25430055.svg)](https://doi.org/10.5281/zenodo.25430055)
+
 This Lean 4 library constructs the integral of a real predictable field against a homogeneous pure-jump Lévy basis with deterministic drift. Its main theorem, [`Noise.daniell_criterion`](LevyIntegration/DaniellCriterion.lean#L23), gives **necessary and sufficient conditions** for integrability. The Daniell extension, a limit of jump cutoffs and the localized Lévy–Itô decomposition give the same random variable almost surely.
 
 ## Disclosure
@@ -1007,7 +1009,7 @@ The labels above point to the specific results compared with Lean. Where a prepr
 
 ### Citing the formalization
 
-**Juan J. Jiménez.** *Lévy integration in Lean*. Lean 4 software. Include the release or commit used, as requested in [CITATION.cff](CITATION.cff). Please cite the underlying mathematical sources above for the results you use.
+**Juan J. Jiménez.** *Lévy integration in Lean*. Lean 4 software. Version 1.0.0 is archived under DOI [10.5281/zenodo.25430055](https://doi.org/10.5281/zenodo.25430055). Include the release or commit used, as requested in [CITATION.cff](CITATION.cff). Please cite the underlying mathematical sources above for the results you use.
 
 ### Acknowledgments
 
