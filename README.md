@@ -12,6 +12,26 @@ This project formalizes well-established results from the mathematical literatur
 
 The primary goal of this formalization is to provide a unified, rigorous, and internally consistent treatment of the theory, with explicit mathematical assumptions and machine-checked proofs in Lean 4. It also aims to provide a reusable foundation for the formal verification of results in stochastic calculus and the theory of stochastic partial differential equations (SPDEs).
 
+### Lean 4 Kernel Verification and Blind Multi-Persona Adversarial Review
+
+**Project audit attestation for [v1.0.0](https://github.com/JuanJimenez961/levy-integration-lean/tree/c5bb211fa5742e239eef8abebff72242c91ed643) · 20 December 2026**
+
+1. **Formal correctness.** The library passed a clean build with Lean 4.36.0. The [axiom audit](Audit.lean) checked all 1,253 declarations. Lean’s kernel provides the strongest guarantee in this audit. It verifies that the proofs establish their formal statements under the stated hypotheses. See [Build and check](#build-and-check) to reproduce the checks.
+2. **Procedural independence.** Five Astra 6.3 reviewers worked in separate contexts on proof integrity, the Poisson model, the Daniell mean, jump compensation, and finite-variance white and colored noise. They could inspect the Lean sources and selected manuscript passages. They were blind to earlier audit conclusions and each other’s reports. The review packets excluded the author’s discussions.
+3. **Mathematical fidelity.** Reviewers looked for counterexamples and compared the manuscript’s definitions, hypotheses and conclusions with the corresponding Lean statements. Different proof strategies were allowed. No unresolved discrepancy remained in the integration claims examined.
+
+All five reviewers used the same underlying AI model and may share blind spots. The choice of materials and questions can influence their judgments. Complete independence from author influence cannot be guaranteed. The review adds confidence in the mathematical interpretation. This attestation comes from the project, with no external certification.
+
+<details>
+<summary>What the reviewers challenged and how the findings were checked</summary>
+
+- **Support of simple fields.** The manuscript uses bounded deterministic support. Lean allows sets of finite measure, which can be unbounded. A separate Lean check specialized the [window theorems](LevyIntegration/WindowMean.lean) to expanding bounded boxes and verified that the two conventions give the same Daniell mean and stochastic integral for predictable integrands.
+- **Integrability.** The first excerpt omitted a preceding integrability argument. Reviewers checked the surrounding text and confirmed that it supplies the required hypothesis. Predictability alone would be insufficient.
+- **Colored noise.** The [covariance identity](LevyIntegration/Variance/Colored/Kernel.lean) holds under integration. For a singular kernel the correlation integral may diverge at zero, so the identity gives no general pointwise finiteness guarantee.
+- **Proof replay.** Lean’s kernel, NanoDa and con-ron in verified mode accepted an export containing every library theorem and its dependencies. It included 1,252 of the 1,253 declarations. The only omission was the compiler-generated helper `Noise.upper._unsafe_rec`, which con-ron declined because it is marked partial. No theorem depended on it.
+
+</details>
+
 [Build and check](#build-and-check) · [Integrability](#integrability-criterion) · [Laws](#linearity-and-deterministic-laws) · [Moments](#moment-estimates) · [Stopping](#integral-processes-and-stopping) · [White noise](#centered-white-noise) · [Colored noise](#spatially-colored-noise) · [Complete index](#complete-declaration-index) · [References and credits](#references-and-credits)
 
 ## Build and check
@@ -31,14 +51,15 @@ sh scripts/verify.sh
 
 We used [lean-pkg 0.33.0](https://github.com/lean-pkg/lean-pkg/tree/c160a4b878288bfeaa75a2e786ca8f5febc2edae) to validate the **build and axiom receipt** for this library. The [receipt and verification log](.lean-receipts/) bind a clean build, a scan for unfinished proofs and the axiom audit to a specific commit, Lean toolchain and Mathlib revision. The scan found no proof placeholders. All 1,253 audited declarations use only the permitted axioms listed above.
 
-With lean-pkg installed, run the following from the repository root to validate the recorded evidence. The first command selects the latest commit that changed anything outside the evidence directory.
+To validate the original receipt from a Git clone, run the following command with lean-pkg installed. It identifies the audited commit and the release containing its receipt, so later README edits do not change which code is checked.
 
 ```sh
-commit=$(git log -1 --format=%H -- . ':(exclude).lean-receipts/**')
-lean-pkg receipt check --repo . --name levy-integration-lean --commit "$commit" --evidence-only
+lean-pkg receipt check --repo . --name levy-integration-lean \
+  --commit 882920b77185e13e1202fd6cc0df665f3ef66c70 \
+  --at c5bb211fa5742e239eef8abebff72242c91ed643 --evidence-only
 ```
 
-In a separate check, NanoDa, con-ron in verified mode and Lean’s checker accepted an export containing all 473 public theorems and their dependencies. Replay checks the proofs against their exported statements. The [lean-pkg comparator](https://github.com/lean-pkg/lean-pkg/blob/c160a4b878288bfeaa75a2e786ca8f5febc2edae/docs/comparator.md) also compares those statements with an independently specified challenge. This audit has no comparator receipt.
+The original release check covered all 473 public theorems and their dependencies. The receipt records the build and axiom audit. The subsequent AI review is documented in the [project audit attestation](#lean-4-kernel-verification-and-blind-multi-persona-adversarial-review). Replay checks the proofs against their exported statements. The [lean-pkg comparator](https://github.com/lean-pkg/lean-pkg/blob/c160a4b878288bfeaa75a2e786ca8f5febc2edae/docs/comparator.md) also compares those statements with an independently specified challenge. This audit has no comparator receipt.
 
 ### Using the criterion
 
