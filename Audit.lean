@@ -185,3 +185,13 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.MixedBasis.IsProcess.canonical_decomposition
 #print axioms LevyIntegration.Noise.MixedBasis.IsProcess.local_square
 #print axioms LevyIntegration.Noise.characteristics
+#print axioms LevyIntegration.Fubini.exchange
+#print axioms LevyIntegration.Noise.GaussianWhite.fubini
+#print axioms LevyIntegration.Noise.GaussianWhite.colored_fubini
+#print axioms LevyIntegration.Noise.compensated_fubini
+#print axioms LevyIntegration.Noise.sample_fubini
+#print axioms LevyIntegration.Noise.integral_of_split
+#print axioms LevyIntegration.Noise.jump_fubini
+#print axioms LevyIntegration.Noise.MixedBasis.fubini
+#print axioms LevyIntegration.Noise.MixedBasis.fubini_of_envelope
+#print axioms LevyIntegration.Noise.GaussianWhite.colored_fubini_of_envelope

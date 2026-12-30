@@ -14,3 +14,4 @@ public import LevyIntegration.Mixed
 public import LevyIntegration.Quadratic
 public import LevyIntegration.Calculus
 public import LevyIntegration.Characteristics
+public import LevyIntegration.Fubini
