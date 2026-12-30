@@ -238,3 +238,12 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
 #print axioms LevyIntegration.Noise.HasMoment.admissible_iff
 #print axioms LevyIntegration.Noise.MixedBasis.maximal_with_drift
+
+#print axioms LevyIntegration.Noise.GaussianWhite.pair_daniell_iff
+#print axioms LevyIntegration.Noise.GaussianWhite.pair_process_criterion
+#print axioms LevyIntegration.Noise.GaussianWhite.pair_rawCovariation
+#print axioms LevyIntegration.Noise.GaussianWhite.pair_ito_of_fields
+#print axioms LevyIntegration.Noise.GaussianWhite.pair_characteristics
+#print axioms LevyIntegration.Noise.GaussianWhite.PairIntegral.covariance
+#print axioms LevyIntegration.Noise.GaussianWhite.pair_fubini_of_envelopes
+#print axioms LevyIntegration.Noise.GaussianWhite.pair_maximal_with_drift

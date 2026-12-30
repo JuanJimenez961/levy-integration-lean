@@ -18,3 +18,4 @@ public import LevyIntegration.Fubini
 public import LevyIntegration.StochasticExponential
 public import LevyIntegration.Future
 public import LevyIntegration.Estimates
+public import LevyIntegration.Pair

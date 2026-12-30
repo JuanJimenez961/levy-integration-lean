@@ -44,6 +44,31 @@ theorem largePart_hasSum (hp : ξ.Predictable H) (ha : ξ.LocallyAdmissible H)
     simp only [pathJump,ite_eq_left h,hl,sub_sub_cancel,g,indicator_of_mem h]
   simp [pathJump,h,g,above]
 
+namespace GaussianWhite
+
+variable {W : ξ.GaussianWhite}
+
+theorem PairProcess.components_right (hx : W.PairProcess H G X)
+    (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) :
+    ∃ J Z, ξ.IsIntegralProcess H J ∧ (∀ᵐ ω ∂P, IsRightContinuous (fun t => J t ω)) ∧
+      W.IsProcess G Z ∧ (∀ ω, Continuous (fun t => Z t ω)) ∧ X = J + Z := by
+  obtain ⟨J,Z,hj,hz,hc,rfl⟩ := hx.components
+  exact ⟨J,Z,hj,rightContinuous_left hr (ae_of_all _ hc),hz,hc,rfl⟩
+
+theorem PairProcess.canonical_decomposition (hx : W.PairProcess H G X)
+    (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) :
+    ∃ M Z, ξ.IsLocalMarkedIntegral (smallMark H) M ∧
+      Locally (fun Y => Martingale Y ξ.F P) ξ.F M P ∧
+      W.IsProcess G Z ∧ (∀ ω, Continuous (fun t => Z t ω)) ∧
+      Locally (fun Y => Martingale Y ξ.F P) ξ.F Z P ∧
+      X = ξ.driftPart H + ξ.largePart H + M + Z := by
+  obtain ⟨J,Z,hj,hjr,hz,hc,rfl⟩ := hx.components_right hr
+  exact ⟨_,Z,hj.small_local_marked hx.jumpField hjr,hj.small_local_martingale hx.jumpField hjr,
+    hz,hc,hz.local_martingale (ae_of_all _ fun ω _ => (hc ω).continuousWithinAt),
+    congrArg (· + Z) (ξ.canonical_sum H J)⟩
+
+end GaussianWhite
+
 namespace MixedBasis
 open GaussianWhite
 
@@ -53,15 +78,7 @@ theorem IsProcess.components_right (hx : B.IsProcess H X)
     (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) :
     ∃ J Z, ξ.IsIntegralProcess H J ∧ (∀ᵐ ω ∂P, IsRightContinuous (fun t => J t ω)) ∧
       B.white.IsProcess (B.σ • H) Z ∧ (∀ ω, Continuous (fun t => Z t ω)) ∧ X = J + Z := by
-  obtain ⟨J,Z,hj,hz,hc,rfl⟩ := hx.components
-  refine ⟨J,Z,hj,?_,hz,hc,rfl⟩
-  filter_upwards [hr] with ω hω
-  intro t
-  have he : (fun s => (J + Z) s ω) - (fun s => Z s ω) = fun s => J s ω := by
-    funext s
-    simp
-  rw [← he]
-  exact (hω t).sub (hc ω).continuousWithinAt
+  exact (B.pair_process_iff.mp hx).components_right hr
 
 theorem IsProcess.canonical_decomposition (hx : B.IsProcess H X)
     (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) :
@@ -70,10 +87,7 @@ theorem IsProcess.canonical_decomposition (hx : B.IsProcess H X)
       B.white.IsProcess (B.σ • H) Z ∧ (∀ ω, Continuous (fun t => Z t ω)) ∧
       Locally (fun Y => Martingale Y ξ.F P) ξ.F Z P ∧
       X = ξ.driftPart H + ξ.largePart H + M + Z := by
-  obtain ⟨J,Z,hj,hjr,hz,hc,rfl⟩ := hx.components_right hr
-  exact ⟨_,Z,hj.small_local_marked hx.predictable hjr,hj.small_local_martingale hx.predictable hjr,
-    hz,hc,hz.local_martingale (ae_of_all _ fun ω _ => (hc ω).continuousWithinAt),
-    congrArg (· + Z) (ξ.canonical_sum H J)⟩
+  exact (B.pair_process_iff.mp hx).canonical_decomposition hr
 
 end MixedBasis
 end LevyIntegration.Noise

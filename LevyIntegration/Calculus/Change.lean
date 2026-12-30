@@ -50,18 +50,14 @@ theorem realPath_right {ω : Ω} (hz : IsRightContinuous (fun s => Z s ω)) :
 
 variable [DecidableEq ι]
 
-/-- The formula with a prescribed version of the gradient integral. -/
-theorem IntegralLaws.changeAt (L : ξ.IntegralLaws R) (hp : ∀ i, ξ.Predictable (F i))
-    (hx : ∀ i t, R (upTo t (F i)) (V i t)) (ha : ∀ i, Adapted ξ.F (V i))
-    (hc : ∀ᵐ ω ∂P, ∀ i, IsCadlag (fun t => V i t ω))
-    (hf : ContDiff ℝ 2 f) (hz : ∀ t, R (upTo t (gradientField V f F)) (Z t))
+/-- A prescribed gradient limit gives the change of variables identity
+on one horizon. The matrix clock here is Lebesgue measure. -/
+theorem changeAt_of_sums [IsFiniteMeasure P] (hf : ContDiff ℝ 2 f)
+    (hu : TendstoInMeasure P (fun n ω => gradientSums T (vectorPath V ω) f n) atTop (Z T.toNNReal))
     {C : Ω → ContinuousBracket ι T} (hr : RawCovariationInMeasure P (vectorPath V) C)
     (hv : ∀ ω, (C ω).clock = volume) (hd : ∀ᵐ ω ∂P, (C ω).density = D ω) :
     ∀ᵐ ω ∂P, HessianIntegrable (vectorPath V ω) f (D ω) T ∧
       ChangeOfVariables (vectorPath V ω) f (D ω) (realPath Z ω) T := by
-  let _ := ξ.isProbability
-  obtain ⟨I,hi,hI⟩ := L.gradient hp hx ha hc (hf.of_le (by norm_num)) hr.positive
-  have hu := hI.congr_right (L.unique hi (hz _))
   let w (i j : ι) (x : ι → ℝ) := hessian f x (Pi.single i 1) (Pi.single j 1)
   have hw (i j) : Continuous (w i j) :=
     ((continuous_hessian hf).clm_apply continuous_const).clm_apply continuous_const
@@ -73,6 +69,42 @@ theorem IntegralLaws.changeAt (L : ξ.IntegralLaws R) (hp : ∀ i, ξ.Predictabl
   unfold ContinuousBracket.contract ContinuousBracket.weighted at hs
   rw [hω,hv] at hs
   exact hs
+
+/-- Extension to a single event for all horizons when the candidate
+gradient integral has right-continuous paths. -/
+theorem change_of_sums [IsFiniteMeasure P] (hc : ∀ᵐ ω ∂P, ∀ i, IsCadlag (fun t => V i t ω))
+    (hf : ContDiff ℝ 2 f)
+    (hu : ∀ T, 0 < T → TendstoInMeasure P
+      (fun n ω => gradientSums T (vectorPath V ω) f n) atTop (Z T.toNNReal))
+    (hzc : ∀ᵐ ω ∂P, IsRightContinuous (fun t => Z t ω))
+    (C : ∀ T : ℝ, Ω → ContinuousBracket ι T)
+    (hr : ∀ T, 0 < T → RawCovariationInMeasure P (vectorPath V) (C T))
+    (hv : ∀ T ω, (C T ω).clock = volume)
+    (hd : ∀ T, 0 < T → ∀ᵐ ω ∂P, (C T ω).density = D ω) :
+    ∀ᵐ ω ∂P, ∀ t : ℝ, 0 ≤ t → HessianIntegrable (vectorPath V ω) f (D ω) t ∧
+      ChangeOfVariables (vectorPath V ω) f (D ω) (realPath Z ω) t := by
+  have he (T : ℝ) : ∀ᵐ ω ∂P, 0 < T → HessianIntegrable (vectorPath V ω) f (D ω) T ∧
+      ChangeOfVariables (vectorPath V ω) f (D ω) (realPath Z ω) T := by
+    by_cases ht : 0 < T
+    · exact (changeAt_of_sums hf (hu T ht) (hr T ht) (hv T) (hd T ht)).mono fun _ h _ => h
+    exact ae_of_all _ fun _ h => (ht h).elim
+  filter_upwards [hc,hzc,ae_all_iff.mpr fun n => he (TopologicalSpace.denseSeq ℝ n)] with ω h g e
+  exact fun _ ht => changeOfVariables_of_dense (vectorPath_cadlag h).isRightContinuous
+    hf.continuous (realPath_right g) e ht
+
+/-- The formula with a prescribed version of the gradient integral. -/
+theorem IntegralLaws.changeAt (L : ξ.IntegralLaws R) (hp : ∀ i, ξ.Predictable (F i))
+    (hx : ∀ i t, R (upTo t (F i)) (V i t)) (ha : ∀ i, Adapted ξ.F (V i))
+    (hc : ∀ᵐ ω ∂P, ∀ i, IsCadlag (fun t => V i t ω))
+    (hf : ContDiff ℝ 2 f) (hz : ∀ t, R (upTo t (gradientField V f F)) (Z t))
+    {C : Ω → ContinuousBracket ι T} (hr : RawCovariationInMeasure P (vectorPath V) C)
+    (hv : ∀ ω, (C ω).clock = volume) (hd : ∀ᵐ ω ∂P, (C ω).density = D ω) :
+    ∀ᵐ ω ∂P, HessianIntegrable (vectorPath V ω) f (D ω) T ∧
+      ChangeOfVariables (vectorPath V ω) f (D ω) (realPath Z ω) T := by
+  obtain ⟨I,hi,hI⟩ := L.gradient hp hx ha hc (hf.of_le (by norm_num)) hr.positive
+  have hu := hI.congr_right (L.unique hi (hz _))
+  have := ξ.isProbability
+  exact changeAt_of_sums hf hu hr hv hd
 
 /-- The same identity holds on a common full-measure event for all
 nonnegative times, including random observation times. -/
@@ -87,13 +119,10 @@ theorem IntegralLaws.changeOfVariables (L : ξ.IntegralLaws R) (hp : ∀ i, ξ.P
     (hd : ∀ T, 0 < T → ∀ᵐ ω ∂P, (C T ω).density = D ω) :
     ∀ᵐ ω ∂P, ∀ t : ℝ, 0 ≤ t → HessianIntegrable (vectorPath V ω) f (D ω) t ∧
       ChangeOfVariables (vectorPath V ω) f (D ω) (realPath Z ω) t := by
-  have he (T : ℝ) : ∀ᵐ ω ∂P, 0 < T → HessianIntegrable (vectorPath V ω) f (D ω) T ∧
-      ChangeOfVariables (vectorPath V ω) f (D ω) (realPath Z ω) T := by
-    by_cases ht : 0 < T
-    · exact (L.changeAt hp hx ha hc hf hz (hr T ht) (hv T) (hd T ht)).mono fun _ h _ => h
-    exact ae_of_all _ fun _ h => (ht h).elim
-  filter_upwards [hc,hzc,ae_all_iff.mpr fun n => he (TopologicalSpace.denseSeq ℝ n)] with ω h g e
-  exact fun _ ht => changeOfVariables_of_dense (vectorPath_cadlag h).isRightContinuous
-    hf.continuous (realPath_right g) e ht
+  have := ξ.isProbability
+  refine change_of_sums hc hf ?_ hzc C hr hv hd
+  intro T hT
+  obtain ⟨I,hi,hI⟩ := L.gradient hp hx ha hc (hf.of_le (by norm_num)) hT
+  exact hI.congr_right (L.unique hi (hz _))
 
 end LevyIntegration.Noise

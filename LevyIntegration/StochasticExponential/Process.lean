@@ -17,11 +17,6 @@ variable {d : ℕ} {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω}
     {ξ : Noise d P} {H G : Field d Ω} {X Y : ℝ≥0 → Ω → ℝ} {T : ℝ}
 open Exponential
 
-omit m in
-theorem upTo_initial (H : Field d Ω) : upTo 0 H = 0 := by
-  funext z
-  simp [upTo,indicator,show ¬(0 < z.1.1 ∧ z.1.1 ≤ 0) from fun h => h.1.not_ge h.2]
-
 namespace GaussianWhite
 
 theorem primitive_density (hp : ξ.Predictable H) (he : LocallyFiniteEnergy H P) :

@@ -122,14 +122,7 @@ theorem IsProcess.jumps (hx : B.IsProcess H X)
     ∀ᵐ ω ∂P, ∀ t : ℝ≥0, 0 < t → Tendsto (fun s => X s ω) (𝓝[<] t)
       (𝓝 (X t ω - sliceValue (ξ.N ω) (jump H ω) t)) := by
   obtain ⟨J,Z,hj,_,hc,rfl⟩ := hx.components
-  have hrc : ∀ᵐ ω ∂P, IsRightContinuous (fun t => J t ω) := by
-    filter_upwards [hr] with ω hω
-    intro t
-    have he : (fun s => (J + Z) s ω) - (fun s => Z s ω) = fun s => J s ω := by
-      funext s
-      simp
-    rw [← he]
-    exact (hω t).sub (hc ω).continuousWithinAt
+  have hrc := rightContinuous_left hr (ae_of_all _ hc)
   filter_upwards [hj.jumps hx.predictable hrc] with ω hω
   intro t ht
   rw [Pi.add_apply,Pi.add_apply,add_sub_right_comm]

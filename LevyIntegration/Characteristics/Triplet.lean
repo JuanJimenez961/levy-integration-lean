@@ -1,6 +1,7 @@
 module
 
 public import LevyIntegration.Characteristics.Matrix
+public import LevyIntegration.Pair.Matrix
 
 @[expose] public section
 
@@ -61,13 +62,18 @@ theorem IsIntegralProcess.decomposition (hx : ξ.IsIntegralProcess H X) (hp : ξ
     (hx.large_adapted hp hr) (hx.large_cadlag hp hr) (hx.jumps hp hr)
     (hx.small_local_martingale hp hr)
 
-theorem MixedBasis.IsProcess.decomposition {B : ξ.MixedBasis}
-    (hx : B.IsProcess H X) (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) :
+theorem GaussianWhite.PairProcess.decomposition {W : ξ.GaussianWhite}
+    (hx : W.PairProcess H G X) (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) :
     ξ.TruncatedDecomposition X (ξ.driftPart H) := by
   obtain ⟨J,_,hj,hrj,_,_,_⟩ := hx.components_right hr
-  exact decomposition_of_local hx.predictable hj.locally hx.adapted (hx.cadlag hr)
-    (hj.large_adapted hx.predictable hrj) (hj.large_cadlag hx.predictable hrj)
+  exact decomposition_of_local hx.jumpField hj.locally hx.adapted (hx.cadlag hr)
+    (hj.large_adapted hx.jumpField hrj) (hj.large_cadlag hx.jumpField hrj)
     (hx.jumps hr) (hx.local_square hr).left
+
+theorem MixedBasis.IsProcess.decomposition {B : ξ.MixedBasis}
+    (hx : B.IsProcess H X) (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) :
+    ξ.TruncatedDecomposition X (ξ.driftPart H) :=
+  (B.pair_process_iff.mp hx).decomposition hr
 
 variable [Fintype ι]
 
@@ -98,6 +104,28 @@ theorem characteristics (hp : ∀ i, ξ.Predictable (F i))
   · simp
   · simp [zeroBracket,ContinuousBracket.entry,realPath]
 
+namespace GaussianWhite
+
+theorem pair_characteristics {W : ξ.GaussianWhite} {L : ι → Field d Ω}
+    (hv : ∀ i, W.PairProcess (F i) (L i) (V i))
+    (hr : ∀ i, ∀ᵐ ω ∂P, IsRightContinuous (fun t => V i t ω)) :
+    ξ.HasCharacteristics V (ξ.driftPart ∘ F) (fun i j => bracket (L i) (L j))
+      (ξ.jumpCompensator F) := by
+  have hp (i) := (hv i).gaussianField
+  have he (i) := (hv i).finite.2
+  refine ⟨fun i => (hv i).decomposition (hr i),
+    isJumpCompensator_of_jumps (fun i => (hv i).jumpField) (pair_jumps hv hr),
+    fun i j => bracket_predictable (hp i) (hp j),fun _ _ => bracket_zero _ _,
+    ?_,fun i j => bracket_regular (hp i) (hp j) (he i) (he j),
+    bracket_psd hp he,fun T hT => ⟨_,pair_rawCovariation hv hr hT,?_⟩⟩
+  · intro i j
+    funext t ω
+    simp only [bracket,mul_comm]
+  · filter_upwards [continuousBracket_spec hp he hT.le] with ω hω
+    exact fun i j => (hω i j).2
+
+end GaussianWhite
+
 namespace MixedBasis
 open GaussianWhite
 
@@ -108,18 +136,8 @@ truncation level and the continuous bracket formed from the scaled fields. -/
 theorem characteristics (hv : ∀ i, B.IsProcess (F i) (V i))
     (hr : ∀ i, ∀ᵐ ω ∂P, IsRightContinuous (fun t => V i t ω)) :
     ξ.HasCharacteristics V (ξ.driftPart ∘ F)
-      (fun i j => bracket (B.σ • F i) (B.σ • F j)) (ξ.jumpCompensator F) := by
-  have hp (i) := (hv i).predictable.smul B.σ
-  have he (i) := ((B.locally_iff (hv i).predictable).mp (hv i).locally).2
-  refine ⟨fun i => (hv i).decomposition (hr i),isJumpCompensator hv hr,
-    fun i j => bracket_predictable (hp i) (hp j),fun _ _ => bracket_zero _ _,
-    ?_,fun i j => bracket_regular (hp i) (hp j) (he i) (he j),
-    bracket_psd hp he,fun T hT => ⟨_,rawCovariation hv hr hT,?_⟩⟩
-  · intro i j
-    funext t ω
-    simp only [bracket,mul_comm]
-  · filter_upwards [continuousBracket_spec hv hT.le] with ω hω
-    exact fun i j => (hω i j).2
+      (fun i j => bracket (B.σ • F i) (B.σ • F j)) (ξ.jumpCompensator F) :=
+  pair_characteristics (fun i => B.pair_process_iff.mp (hv i)) hr
 
 end MixedBasis
 end LevyIntegration.Noise

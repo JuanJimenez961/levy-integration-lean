@@ -56,6 +56,25 @@ theorem HasMoment.maximal_power (h : ξ.HasMoment q) (hp : 0 < p) (hpq : p ≤ q
   exact ht.trans (mul_le_mul' le_rfl (add_le_add
     (hj.trans (mul_le_mul' le_add_self le_rfl)) hd))
 
+theorem GaussianWhite.pair_maximal_with_drift (W : ξ.GaussianWhite) (h : ξ.HasMoment q)
+    (hp : 0 < p) (hpq : p ≤ q) :
+    ∃ C : ℝ≥0∞, C ≠ ∞ ∧ ∀ {H G : Field d Ω} {X : ℝ≥0 → Ω → ℝ}, W.PairProcess H G X →
+      (∀ᵐ ω ∂P, IsRightContinuous (fun s => X s ω)) →
+      ∀ t, (∫⁻ ω, runningSup X t ω ^ p ∂P) ≤ (2:ℝ≥0∞)^p *
+        ((2:ℝ≥0∞)^p * (C * (∫⁻ ω, ξ.jumpPower q (upTo t H) ω ^ (p/q) ∂P) +
+          ∫⁻ ω, ξ.residualMass q (upTo t H) ω ^ p ∂P) +
+          gaussianConstant p * ∫⁻ ω, pathEnergy (upTo t G) ω ^ (p/2) ∂P) := by
+  obtain ⟨C,hC,hc⟩ := h.maximal_power hp hpq
+  refine ⟨C,hC,?_⟩
+  intro H G X hx hr t
+  obtain ⟨J,Z,hj,hz,hu,rfl⟩ := hx.components
+  have hjr := rightContinuous_left hr (ae_of_all _ hu)
+  have hzr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => Z t ω) :=
+    ae_of_all _ fun ω _ => (hu ω).continuousWithinAt
+  exact (maximal_add_le hp (hj.adapted hx.jumpField) hjr Z t).trans
+    (mul_le_mul' le_rfl (add_le_add (hc hx.jumpField hj hjr t)
+      (hz.maximal_power hp (hpq.trans h.le_two) hzr t)))
+
 /-- Three separate contributions to a maximal bound on a closed interval.
 The assumptions concern only the mark law. The right side may be infinite.
 A finite value gives an actual maximal p-moment. -/
@@ -67,15 +86,7 @@ theorem MixedBasis.maximal_with_drift (B : ξ.MixedBasis) (h : ξ.HasMoment q)
         ((2:ℝ≥0∞)^p * (C * (∫⁻ ω, ξ.jumpPower q (upTo t H) ω ^ (p/q) ∂P) +
           ∫⁻ ω, ξ.residualMass q (upTo t H) ω ^ p ∂P) +
           gaussianConstant p * ∫⁻ ω, pathEnergy (upTo t (B.σ • H)) ω ^ (p/2) ∂P) := by
-  obtain ⟨C,hC,hc⟩ := h.maximal_power hp hpq
-  refine ⟨C,hC,?_⟩
-  intro H X hx hr t
-  obtain ⟨J,Z,hj,hz,hu,rfl⟩ := hx.components
-  have hjr := rightContinuous_left hr (ae_of_all _ hu)
-  have hzr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => Z t ω) :=
-    ae_of_all _ fun ω _ => (hu ω).continuousWithinAt
-  exact (maximal_add_le hp (hj.adapted hx.predictable) hjr Z t).trans
-    (mul_le_mul' le_rfl (add_le_add (hc hx.predictable hj hjr t)
-      (hz.maximal_power hp (hpq.trans h.le_two) hzr t)))
+  obtain ⟨C,hC,hc⟩ := B.white.pair_maximal_with_drift h hp hpq
+  exact ⟨C,hC,fun hx => hc (B.pair_process_iff.mp hx)⟩
 
 end LevyIntegration.Noise

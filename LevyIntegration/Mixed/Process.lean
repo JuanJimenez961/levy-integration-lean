@@ -2,6 +2,7 @@ module
 
 public import LevyIntegration.Mixed.Convergence
 public import LevyIntegration.Gaussian.Version
+public import LevyIntegration.Process.Sum
 
 @[expose] public section
 
@@ -58,16 +59,8 @@ theorem IsProcess.unique (hx : B.IsProcess H X) (hy : B.IsProcess H Y) (t : ℝ�
 theorem IsProcess.indistinguishable (hx : B.IsProcess H X) (hy : B.IsProcess H Y)
     (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω))
     (hs : ∀ᵐ ω ∂P, IsRightContinuous (fun t => Y t ω)) :
-    ∀ᵐ ω ∂P, ∀ t, X t ω = Y t ω := by
-  filter_upwards [hr,hs,ae_all_iff.mpr (fun j => hx.unique hy (denseSeq ℝ≥0 j))]
-    with ω hω hω' he
-  intro t
-  apply tendsto_nhds_unique_of_frequently_eq (hω t).tendsto (hω' t).tendsto
-  apply frequently_iff.mpr
-  intro U hU
-  obtain ⟨s,hs,hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp hU
-  obtain ⟨_,⟨j,rfl⟩,hj⟩ := (denseRange_denseSeq ℝ≥0).exists_between (show t < s from hs)
-  exact ⟨_, hsub hj, he j⟩
+    ∀ᵐ ω ∂P, ∀ t, X t ω = Y t ω :=
+  rightContinuous_ae_eq (hx.unique hy) hr hs
 
 theorem process_add (hp : ξ.Predictable H) (hx : ξ.IsIntegralProcess H X)
     (hy : B.white.IsProcess (B.σ • H) Y) : B.IsProcess H (X+Y) := by
@@ -96,14 +89,7 @@ theorem IsProcess.stopped (hx : B.IsProcess H X) (hτ : IsStoppingTime ξ.F τ)
     (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) :
     B.IsProcess (stopAt τ H) (stoppedProcess X τ) := by
   obtain ⟨J,Z,hj,hz,hc,rfl⟩ := hx.components
-  have hrc : ∀ᵐ ω ∂P, IsRightContinuous (fun t => J t ω) := by
-    filter_upwards [hr] with ω hω
-    intro t
-    have he : (fun s => (J + Z) s ω) - (fun s => Z s ω) = fun s => J s ω := by
-      funext s
-      simp
-    rw [← he]
-    exact (hω t).sub (hc ω).continuousWithinAt
+  have hrc := rightContinuous_left hr (ae_of_all _ hc)
   have hu := hz.stopped hτ (ae_of_all _ fun ω _ => (hc ω).continuousWithinAt)
   rw [stopAt_smul] at hu
   exact process_add (hx.predictable.stopAt hτ) (hj.stopped hx.predictable hτ hrc) hu
@@ -121,14 +107,7 @@ theorem IsProcess.stoppedValue (hx : B.IsProcess H X)
     (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) :
     B.IsIntegral (stopAt τ H) (MeasureTheory.stoppedValue X τ) := by
   obtain ⟨J,Z,hj,hz,hc,rfl⟩ := hx.components
-  have hrc : ∀ᵐ ω ∂P, IsRightContinuous (fun t => J t ω) := by
-    filter_upwards [hr] with ω hω
-    intro t
-    have he : (fun s => (J + Z) s ω) - (fun s => Z s ω) = fun s => J s ω := by
-      funext s
-      simp
-    rw [← he]
-    exact (hω t).sub (hc ω).continuousWithinAt
+  have hrc := rightContinuous_left hr (ae_of_all _ hc)
   have hu := hz.stoppedValue hτ hf (ae_of_all _ fun ω _ => (hc ω).continuousWithinAt)
   rw [stopAt_smul] at hu
   exact of_components (hx.predictable.stopAt hτ) (hj.stoppedValue hx.predictable hτ hf hrc) hu

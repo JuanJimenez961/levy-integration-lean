@@ -30,14 +30,7 @@ theorem IsProcess.gridVariation (hx : B.IsProcess H X)
     (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) (hT : 0 < T) :
     GridVariation P T (realPath X) (B.quadraticVariation H) := by
   obtain ⟨J,Z,hj,hz,hc,rfl⟩ := hx.components
-  have hrc : ∀ᵐ ω ∂P, IsRightContinuous (fun t => J t ω) := by
-    filter_upwards [hr] with ω hω
-    intro t
-    have he : (fun s => (J + Z) s ω) - (fun s => Z s ω) = fun s => J s ω := by
-      funext s
-      simp
-    rw [← he]
-    exact (hω t).sub (hc ω).continuousWithinAt
+  have hrc := rightContinuous_left hr (ae_of_all _ hc)
   have hg := hz.gridVariation (ae_of_all _ fun ω _ => (hc ω).continuousWithinAt) hT
   rw [add_comm J Z]
   exact hj.gridVariation_add hx.predictable hrc hT hg (ae_of_all _ hc)
