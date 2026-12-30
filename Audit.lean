@@ -195,3 +195,10 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.MixedBasis.fubini
 #print axioms LevyIntegration.Noise.MixedBasis.fubini_of_envelope
 #print axioms LevyIntegration.Noise.GaussianWhite.colored_fubini_of_envelope
+
+#print axioms LevyIntegration.Exponential.LocalSum.unique
+#print axioms LevyIntegration.Noise.MixedBasis.IsProcess.formula
+#print axioms LevyIntegration.Noise.MixedBasis.IsProcess.doleansDade_equation
+#print axioms LevyIntegration.Noise.MixedBasis.SolvesExponential.jumps
+#print axioms LevyIntegration.Noise.MixedBasis.SolvesExponential.unique
+#print axioms LevyIntegration.Noise.MixedBasis.exists_unique_doleansDade
