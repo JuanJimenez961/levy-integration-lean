@@ -21,16 +21,6 @@ namespace GaussianWhite
 
 variable {W : ξ.GaussianWhite}
 
-theorem LocalIntegral.congr_ae {I J : Ω → ℝ} (hi : W.LocalIntegral H I)
-    (hj : W.LocalIntegral G J) (he : H =ᵐ[(base d).prod P] G) : I =ᵐ[P] J := by
-  let _ := ξ.isProbability
-  have hswap : MeasurePreserving Prod.swap (P.prod (base d)) ((base d).prod P) :=
-    ⟨measurable_swap,Measure.prod_swap⟩
-  have h : ∀ᵐ ω ∂P, ∀ᵐ y ∂base d, H (y,ω) = G (y,ω) :=
-    Measure.ae_ae_of_ae_prod (hswap.quasiMeasurePreserving.ae he)
-  filter_upwards [h,hi.locality hj] with ω hω hloc
-  exact hloc hω
-
 theorem IsProcess.weight (hx : W.IsProcess H X) (ha : Adapted ξ.F Y)
     (hc : ∀ᵐ ω ∂P, IsCadlag (fun t => Y t ω)) (hT : 0 < T) :
     ∃ I, W.LocalIntegral (upTo T.toNNReal (lag d Y * H)) I ∧

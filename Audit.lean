@@ -271,3 +271,10 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Source.Triplet.independently_scattered
 #print axioms LevyIntegration.Source.Triplet.countably_additive
 #print axioms LevyIntegration.Source.Triplet.process_criterion
+
+#print axioms LevyIntegration.Noise.GaussianWhite.PairProcess.formula
+#print axioms LevyIntegration.Noise.GaussianWhite.PairProcess.doleansDade_equation
+#print axioms LevyIntegration.Noise.GaussianWhite.SolvesPairExponential.jumps
+#print axioms LevyIntegration.Noise.GaussianWhite.SolvesPairExponential.unique
+#print axioms LevyIntegration.Noise.GaussianWhite.exists_unique_pair_doleansDade
+#print axioms LevyIntegration.Noise.MixedBasis.solves_pair_iff

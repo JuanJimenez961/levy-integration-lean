@@ -56,7 +56,7 @@ theorem SolvesExponential.unique (hy : W.SolvesExponential H Y) (hx : W.IsProces
     rw [← he]
     refine (upTo_congr_path ?_ t).symm
     filter_upwards [hX,hy.continuous] with ω hu hv
-    exact fun _ hs x => pair_zero hu.isCadlag hv.isCadlag H hs x
+    exact fun _ hs x => MixedBasis.SolvesExponential.pair_zero hu.isCadlag hv.isCadlag H hs x
   have hito := ito_process hV hR reverseTest_smooth hz
     (ae_of_all _ fun _ => continuous_const.isRightContinuous)
   filter_upwards [vectorPath_continuous hV hR,hX,hy.continuous,hx.zero,hy.equation.zero,hito,

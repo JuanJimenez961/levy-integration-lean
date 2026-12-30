@@ -29,19 +29,6 @@ def pair (X Y : ℝ≥0 → Ω → ℝ) (i : Bool) : ℝ≥0 → Ω → ℝ :=
 def fields (H : Field d Ω) (Y : ℝ≥0 → Ω → ℝ) (i : Bool) : Field d Ω :=
   if i then lag d Y * H else H
 
-theorem pair_process (hy : B.SolvesExponential H Y) (hx : B.IsProcess H X) (i : Bool) :
-    B.IsProcess (fields H Y i) (pair X Y i) := by
-  cases i
-  · exact hx
-  exact hy.equation
-
-theorem pair_right (hy : B.SolvesExponential H Y)
-    (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) (i : Bool) :
-    ∀ᵐ ω ∂P, IsRightContinuous (fun t => pair X Y i t ω) := by
-  cases i
-  · exact hr
-  exact hy.right.mono fun _ h t => (h t).sub continuousWithinAt_const
-
 omit m in
 theorem pair_left (X : ℝ≥0 → Ω → ℝ) {ω : Ω} (hu : IsCadlag (fun t => X t ω))
     (hv : IsCadlag (fun t => Y t ω)) {s : ℝ} (hs : 0 < s) :
@@ -68,37 +55,6 @@ theorem slice_linear (H : Field d Ω) (Y : ℝ≥0 → Ω → ℝ) (ω : Ω) (μ
     leftEval Y s.toNNReal ω * (H (z.1,ω) * z.2)
   rw [hz,mul_assoc]
 
-theorem pair_jumps (hy : B.SolvesExponential H Y) (hx : B.IsProcess H X)
-    (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) :
-    ∀ᵐ ω ∂P, ∀ s : ℝ, 0 < s →
-      let V := vectorPath (pair X Y) ω
-      V s true - leftLim V s true = (1 + leftLim V s true) * (V s false - leftLim V s false) := by
-  filter_upwards [vectorPath_jumps (hy.pair_process hx) (hy.pair_right hr),
-    hx.cadlag hr,hy.cadlag] with ω hj hu hv
-  intro s hs
-  dsimp only
-  rw [hj s hs true,hj s hs false,pair_left X hu hv hs]
-  exact slice_linear H Y ω (ξ.N ω) s
-
-theorem pair_density (hy : B.SolvesExponential H Y)
-    (hu : ∀ᵐ ω ∂P, IsCadlag (fun t => X t ω)) :
-    ∀ᵐ ω ∂P, ∀ s : ℝ, 0 < s →
-      let V := vectorPath (pair X Y) ω
-      let D := B.covariationDensity (fields H Y) ω
-      D false true s = (1 + leftLim V s true) * D false false s ∧
-        D true false s = (1 + leftLim V s true) * D false false s := by
-  filter_upwards [hu,hy.cadlag] with ω hx hv
-  intro s hs
-  dsimp only
-  rw [pair_left X hx hv hs]
-  simp only [covariationDensity,density,fields,Bool.false_eq_true,ite_false,ite_true,
-    Pi.smul_apply,smul_eq_mul,Pi.mul_apply,← integral_const_mul]
-  constructor <;> apply integral_congr_ae <;> refine ae_of_all _ fun x => ?_
-  all_goals
-    change _ = leftEval Y s.toNNReal ω * _
-    simp only [lag,leftWeight]
-    ring
-
 omit m in
 theorem pair_zero {ω : Ω} (hu : IsCadlag (fun t => X t ω))
     (hv : IsCadlag (fun t => Y t ω)) (H : Field d Ω) {s : ℝ} (hs : 0 < s) (x : Space d) :
@@ -116,22 +72,73 @@ theorem pair_zero {ω : Ω} (hu : IsCadlag (fun t => X t ω))
   simp only [Pi.zero_apply,gradientField,reverse_derivative,hl,fields,Bool.false_eq_true,
     ite_false,ite_true,Pi.mul_apply,lag,leftWeight,sub_self,mul_zero]
 
-theorem zero_gradient (hy : B.SolvesExponential H Y) (hx : B.IsProcess H X)
-    (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) :
-    B.IsProcess (gradientField (pair X Y) reverseTest (fields H Y)) (fun _ _ => 0) := by
-  have hp (i) := hy.pair_process hx i
-  have ha := gradient_admissible hp (hy.pair_right hr)
-    (reverseTest_smooth.of_le (show (1 : WithTop ℕ∞) ≤ 2 by norm_num))
-  have hz : B.IsProcess (0 : Field d Ω) (fun _ _ => 0) := by
-    refine ⟨B.integral_zero.predictable,fun t => ?_⟩
-    rw [show upTo t (0 : Field d Ω) = 0 by funext z; simp [upTo]]
-    exact B.integral_zero
-  apply hz.congr_field (gradientField_predictable (fun i => (hp i).predictable)
-    (fun i => (hp i).adapted) (reverseTest_smooth.of_le (by norm_num))) ha
-  filter_upwards [hx.cadlag hr,hy.cadlag] with ω hu hv
-  intro s hs x
-  exact pair_zero hu hv H hs x
-
 end SolvesExponential
 end MixedBasis
+
+namespace GaussianWhite.SolvesPairExponential
+open MixedBasis.SolvesExponential
+
+variable {W : ξ.GaussianWhite}
+
+theorem pair_process (hy : W.SolvesPairExponential H G Y) (hx : W.PairProcess H G X) (i : Bool) :
+    W.PairProcess (fields H Y i) (fields G Y i) (pair X Y i) := by
+  cases i
+  · exact hx
+  exact hy.equation
+
+theorem pair_right (hy : W.SolvesPairExponential H G Y)
+    (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) (i : Bool) :
+    ∀ᵐ ω ∂P, IsRightContinuous (fun t => pair X Y i t ω) := by
+  cases i
+  · exact hr
+  exact hy.right.mono fun _ h t => (h t).sub continuousWithinAt_const
+
+theorem pair_jumps (hy : W.SolvesPairExponential H G Y) (hx : W.PairProcess H G X)
+    (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) :
+    ∀ᵐ ω ∂P, ∀ s : ℝ, 0 < s →
+      let V := vectorPath (pair X Y) ω
+      V s true - leftLim V s true = (1 + leftLim V s true) * (V s false - leftLim V s false) := by
+  filter_upwards [GaussianWhite.pair_jumps (hy.pair_process hx) (hy.pair_right hr),
+    hx.cadlag hr,hy.cadlag] with ω hj hu hv
+  intro s hs
+  dsimp only
+  rw [hj s hs true,hj s hs false,pair_left X hu hv hs]
+  exact slice_linear H Y ω (ξ.N ω) s
+
+theorem pair_density (hy : W.SolvesPairExponential H G Y)
+    (hu : ∀ᵐ ω ∂P, IsCadlag (fun t => X t ω)) :
+    ∀ᵐ ω ∂P, ∀ s : ℝ, 0 < s →
+      let V := vectorPath (pair X Y) ω
+      let D := covariationDensity (fields G Y) ω
+      D false true s = (1 + leftLim V s true) * D false false s ∧
+        D true false s = (1 + leftLim V s true) * D false false s := by
+  filter_upwards [hu,hy.cadlag] with ω hx hv
+  intro s hs
+  dsimp only
+  rw [pair_left X hx hv hs]
+  simp only [covariationDensity,density,fields,Bool.false_eq_true,ite_false,ite_true,
+    Pi.mul_apply,← integral_const_mul]
+  constructor <;> apply integral_congr_ae <;> refine ae_of_all _ fun x => ?_
+  all_goals
+    change _ = leftEval Y s.toNNReal ω * _
+    simp only [lag,leftWeight]
+    ring
+
+theorem zero_gradient (hy : W.SolvesPairExponential H G Y) (hx : W.PairProcess H G X)
+    (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) :
+    W.PairProcess (gradientField (pair X Y) reverseTest (fields H Y))
+      (gradientField (pair X Y) reverseTest (fields G Y)) (fun _ _ => 0) := by
+  have hp (i) := hy.pair_process hx i
+  have hz : W.PairProcess (0 : Field d Ω) 0 (fun _ _ => 0) := by
+    refine ⟨W.pair_zero.predictable.1,W.pair_zero.predictable.2,fun t => ?_⟩
+    rw [show upTo t (0 : Field d Ω) = 0 by funext z; simp [upTo]]
+    exact W.pair_zero
+  have hd := reverseTest_smooth.of_le (show (1 : WithTop ℕ∞) ≤ 2 by norm_num)
+  have ha := fun i => (hp i).adapted
+  refine hz.congr_fields (gradientField_predictable (fun i => (hp i).jumpField) ha hd)
+    (gradientField_predictable (fun i => (hp i).gaussianField) ha hd) ?_
+  filter_upwards [hx.cadlag hr,hy.cadlag] with ω hu hv
+  exact fun _ hs x => ⟨MixedBasis.SolvesExponential.pair_zero hu hv H hs x,MixedBasis.SolvesExponential.pair_zero hu hv G hs x⟩
+
+end GaussianWhite.SolvesPairExponential
 end LevyIntegration.Noise
