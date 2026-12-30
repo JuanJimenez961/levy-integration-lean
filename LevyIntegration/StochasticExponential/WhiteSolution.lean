@@ -87,7 +87,7 @@ theorem SolvesExponential.unique (hy : W.SolvesExponential H Y) (hx : W.IsProces
     hinit hd.1 hs.factors hrev
   intro t
   have ht := h t t.property
-  change reduced V t * Exponential.correction (fun s => density H H ω s / 2) t =
+  change reduced V t * Exponential.correction volume (fun s => density H H ω s / 2) t =
     product (factors (realPath X ω)) t at ht
   rw [hp,Exponential.correction,hd.2] at ht
   simp only [V,reduced,reverseTest,vectorPath,pair,Bool.false_eq_true,ite_false,ite_true,

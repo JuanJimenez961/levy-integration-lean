@@ -63,7 +63,7 @@ theorem SolvesJumpExponential.unique (hy : ξ.SolvesJumpExponential H Y)
   have he : Y 0 ω = 1 := sub_eq_zero.mp h₁
   have hinit : reduced V 0 = 1 := by
     simp [V,reduced,reverseTest,vectorPath,pair,h₀,he]
-  have hrev := reverse_decomposition (D := fun _ _ _ => 0) hw (by simp) (by
+  have hrev := reverse_decomposition (μ := volume) (D := fun _ _ _ => 0) hw (by simp) (by
     intro s hs
     unfold V
     rw [hj s hs true,hj s hs false,pair_left X hu hv hs]
@@ -77,7 +77,7 @@ theorem SolvesJumpExponential.unique (hy : ξ.SolvesJumpExponential H Y)
     hinit hz' hs.factors hrev
   intro t
   have ht := h t t.property
-  change reduced V t * Exponential.correction (fun _ => 0) t = jumpProduct X t ω at ht
+  change reduced V t * Exponential.correction volume (fun _ => 0) t = jumpProduct X t ω at ht
   simp [Exponential.correction,Exponential.primitive,V,reduced,reverseTest,vectorPath,pair] at ht
   rw [jumpExponential,← ht,mul_assoc,← Real.exp_add,neg_add_cancel,Real.exp_zero,mul_one]
 

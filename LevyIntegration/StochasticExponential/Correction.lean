@@ -5,7 +5,7 @@ import Mathlib.Analysis.Calculus.DSlope
 
 @[expose] public section
 
-/-! # Exponential correction for a continuous bracket with time density -/
+/-! # Exponential correction for a continuous bracket on an atomless clock -/
 
 open MeasureTheory Set Filter Function
 open scoped Topology NNReal ENNReal
@@ -17,29 +17,32 @@ variable {g X Y : ℝ → ℝ} {T t : ℝ}
 
 variable {c U P : ℝ → ℝ}
 
-def LocalDensity (c : ℝ → ℝ) : Prop := ∀ T : ℝ, 0 ≤ T → IntegrableOn c (Ioc 0 T)
+def LocalDensity (c : ℝ → ℝ) (μ : Measure ℝ := volume) : Prop :=
+  ∀ T : ℝ, 0 ≤ T → IntegrableOn c (Ioc 0 T) μ
 
-def correction (c : ℝ → ℝ) (s : ℝ) := Real.exp (primitive c s)
+def correction (μ : Measure ℝ) (c : ℝ → ℝ) (s : ℝ) := Real.exp (primitive μ c s)
 
-@[simp] theorem correction_zero (c : ℝ → ℝ) : correction c 0 = 1 := by
+@[simp] theorem correction_zero (μ : Measure ℝ) (c : ℝ → ℝ) : correction μ c 0 = 1 := by
   simp [correction]
 
-theorem LocalDensity.continuous (hc : LocalDensity c) : Continuous (correction c) :=
+variable {μ : Measure ℝ} [NullSingletonClass μ]
+
+theorem LocalDensity.continuous (hc : LocalDensity c μ) : Continuous (correction μ c) :=
   Real.continuous_exp.comp (primitive_continuous hc)
 
-theorem LocalDensity.left (hc : LocalDensity c) (s : ℝ) :
-    leftLim (correction c) s = correction c s :=
+theorem LocalDensity.left (hc : LocalDensity c μ) (s : ℝ) :
+    leftLim (correction μ c) s = correction μ c s :=
   leftLim_eq_of_tendsto (hc.continuous.continuousWithinAt.tendsto)
 
-theorem LocalDensity.weight (hc : LocalDensity c) (hu : IsCadlag U) :
-    LocalDensity (fun s => leftLim U s * c s) := by
+theorem LocalDensity.weight (hc : LocalDensity c μ) (hu : IsCadlag U) :
+    LocalDensity (fun s => leftLim U s * c s) μ := by
   intro T ht
   have hi := hc T ht
   obtain ⟨K,_,hb⟩ := cadlag_bound hu T
-  have hm : AEStronglyMeasurable (leftLim U) (volume.restrict (Ioc 0 T)) :=
-    hu.isRightContinuous.stronglyMeasurable.aestronglyMeasurable.congr (EventuallyEq.symm (ae_left hu T))
+  have hm : AEStronglyMeasurable (leftLim U) (μ.restrict (Ioc 0 T)) :=
+    hu.isRightContinuous.stronglyMeasurable.aestronglyMeasurable.congr (EventuallyEq.symm (ae_left (μ := μ) hu T))
   apply (hi.norm.const_mul K).mono' (hm.mul hi.aestronglyMeasurable)
-  filter_upwards [ae_restrict_mem measurableSet_Ioc,ae_left hu T] with s hs he
+  filter_upwards [ae_restrict_mem measurableSet_Ioc,ae_left (μ := μ) hu T] with s hs he
   rw [Pi.mul_apply,norm_mul,he]
   exact mul_le_mul_of_nonneg_right (hb s (Ioc_subset_Icc_self hs)) (norm_nonneg _)
 
@@ -58,12 +61,12 @@ private theorem exp_difference (u v : ℝ) :
     rw [← Real.exp_add,add_sub_cancel]
   linear_combination -Real.exp u * he - h'
 
-theorem LocalDensity.correction_limit (hc : LocalDensity c) (hu : IsCadlag U)
+theorem LocalDensity.correction_limit (hc : LocalDensity c μ) (hu : IsCadlag U)
     (hp : IsCadlag P) (hT : 0 < T) :
-    Tendsto (cells T (fun l r => P l * U r * (correction c r - correction c l))) atTop
-      (𝓝 (∫ s in Ioc 0 T, (leftLim P s * correction c s) * (leftLim U s * c s))) := by
-  let D := primitive c
-  let A := correction c
+    Tendsto (cells T (fun l r => P l * U r * (correction μ c r - correction μ c l))) atTop
+      (𝓝 (∫ s in Ioc 0 T, (leftLim P s * correction μ c s) * (leftLim U s * c s) ∂μ)) := by
+  let D := primitive μ c
+  let A := correction μ c
   let F := fun l r => P l * U r * (A l * dslope Real.exp 0 (D r - D l))
   have hD : Continuous D := primitive_continuous hc
   have hA : Continuous A := hc.continuous
@@ -99,16 +102,16 @@ theorem LocalDensity.correction_limit (hc : LocalDensity c) (hu : IsCadlag U)
         ((continuousWithinAt_Ioi_iff_Ici.mp (hu.isRightContinuous s)).tendsto.comp hr)).mul h')
   convert hlim using 2
   apply integral_congr_ae
-  filter_upwards [ae_left hu T] with s hs
+  filter_upwards [ae_left (μ := μ) hu T] with s hs
   dsimp only [A]
   rw [hs]
   ring
 
-theorem LocalDensity.drift_limit (hc : LocalDensity c) (hu : IsCadlag U)
+theorem LocalDensity.drift_limit (hc : LocalDensity c μ) (hu : IsCadlag U)
     (hp : IsCadlag P) (hT : 0 < T) :
-    let D := primitive (fun s => leftLim U s * c s)
-    Tendsto (cells T (fun l r => P l * correction c l * (D r - D l))) atTop
-      (𝓝 (∫ s in Ioc 0 T, (leftLim P s * correction c s) * (leftLim U s * c s))) := by
+    let D := primitive μ (fun s => leftLim U s * c s)
+    Tendsto (cells T (fun l r => P l * correction μ c l * (D r - D l))) atTop
+      (𝓝 (∫ s in Ioc 0 T, (leftLim P s * correction μ c s) * (leftLim U s * c s) ∂μ)) := by
   obtain ⟨K,_,hb⟩ := cadlag_bound (hp.mul hc.continuous.isCadlag) T
   apply density_limit hT (hc.weight hu T hT.le) (K := K) (fun l hl _ _ => hb l hl)
   exact ae_of_all _ fun s l _ hl _ =>

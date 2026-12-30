@@ -23,7 +23,7 @@ namespace GaussianWhite
 
 theorem primitive_density (hp : ξ.Predictable H) (he : LocallyFiniteEnergy H P) :
     ∀ᵐ ω ∂P, LocalDensity (fun s => density H H ω s / 2) ∧
-      ∀ t : ℝ, primitive (fun s => density H H ω s / 2) t =
+      ∀ t : ℝ, primitive volume (fun s => density H H ω s / 2) t =
         realPath (bracket H H) ω t / 2 := by
   filter_upwards [ae_all_iff.mpr fun n : ℕ =>
     bracket_density hp hp he he (show (0:ℝ) ≤ n by positivity)] with ω hω
@@ -68,7 +68,7 @@ def pairExponential (G : Field d Ω) (X : ℝ≥0 → Ω → ℝ)
 
 theorem PairProcess.density (hx : W.PairProcess H G X) :
     ∀ᵐ ω ∂P, LocalDensity (pairHalfDensity G ω) ∧
-      ∀ t : ℝ, primitive (pairHalfDensity G ω) t =
+      ∀ t : ℝ, primitive volume (pairHalfDensity G ω) t =
         realPath (bracket G G) ω t / 2 := by
   exact primitive_density hx.gaussianField hx.finite.2
 
@@ -89,7 +89,7 @@ theorem PairProcess.exponential_adapted (hx : W.PairProcess H G X)
 theorem PairProcess.correction (hx : W.PairProcess H G X) :
     ∀ᵐ ω ∂P, LocalDensity (fun s => -pairHalfDensity G ω s) ∧
       realPath (pairMultiplier G X) ω = product (factors (realPath X ω)) *
-        Exponential.correction (fun s => -pairHalfDensity G ω s) := by
+        Exponential.correction volume (fun s => -pairHalfDensity G ω s) := by
   filter_upwards [hx.density] with ω hω
   refine ⟨fun T ht => (hω.1 T ht).neg,?_⟩
   funext s

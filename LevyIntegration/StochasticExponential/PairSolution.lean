@@ -61,7 +61,7 @@ theorem SolvesPairExponential.transformed (hy : W.SolvesPairExponential H G Y)
     h₀ he.1 hs.factors hrev
   intro t
   have h := ha t t.property
-  change reduced _ t * Exponential.correction (pairHalfDensity G ω) t = jumpProduct X t ω at h
+  change reduced _ t * Exponential.correction volume (pairHalfDensity G ω) t = jumpProduct X t ω at h
   rw [Exponential.correction,he.2,realPath,Real.toNNReal_coe] at h
   simpa [reduced,reverseTest,vectorPath,MixedBasis.SolvesExponential.pair] using h
 

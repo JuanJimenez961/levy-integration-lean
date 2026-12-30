@@ -69,7 +69,7 @@ theorem discount_adapted (hp : ξ.Predictable H) : Adapted ξ.F (discount H) :=
 
 theorem IsProcess.discount_rule (hx : W.IsProcess H X) :
     ∀ᵐ ω ∂P, LocalDensity (fun s => -(density H H ω s / 2)) ∧
-      realPath (discount H) ω = Exponential.correction (fun s => -(density H H ω s / 2)) := by
+      realPath (discount H) ω = Exponential.correction volume (fun s => -(density H H ω s / 2)) := by
   filter_upwards [primitive_density hx.predictable hx.finite] with ω hω
   refine ⟨fun T ht => (hω.1 T ht).neg,?_⟩
   funext s

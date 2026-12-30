@@ -5,7 +5,7 @@ import all LevyIntegration.Ito.CovariationGrid
 
 @[expose] public section
 
-/-! # Left and right grid weights against a time density -/
+/-! # Left and right grid weights against an atomless clock -/
 
 open MeasureTheory Set Filter Function
 open scoped Topology NNReal ENNReal
@@ -15,13 +15,15 @@ open Ito
 
 variable {g X Y : ℝ → ℝ} {T t : ℝ}
 
-theorem ae_left (hx : IsCadlag X) (T : ℝ) :
-    ∀ᵐ s ∂(volume.restrict (Ioc 0 T)), leftLim X s = X s := by
-  have h (n : ℕ) : ∀ᵐ s ∂(volume.restrict (Ioc 0 T)),
+variable {μ : Measure ℝ}
+
+theorem ae_left [NullSingletonClass μ] (hx : IsCadlag X) (T : ℝ) :
+    ∀ᵐ s ∂(μ.restrict (Ioc 0 T)), leftLim X s = X s := by
+  have h (n : ℕ) : ∀ᵐ s ∂(μ.restrict (Ioc 0 T)),
       ‖X s - leftLim X s‖ ≤ 1 / ((n:ℝ)+1) := by
     obtain ⟨S,ρ,hρ,hu⟩ := controlled_cells hx T
       (show (0:ℝ) < 1 / ((n:ℝ)+1) by positivity)
-    have hc := ((S.finite_toSet.image Subtype.val).countable).ae_notMem volume
+    have hc := ((S.finite_toSet.image Subtype.val).countable).ae_notMem μ
     filter_upwards [ae_restrict_mem measurableSet_Ioc,ae_restrict_of_ae hc] with s hs hS
     have ho : ∀ᶠ l in 𝓝[<] s, ∀ u ∈ S, (u:ℝ) ∉ Ioc l s := by
       apply S.eventually_all.mpr
@@ -38,29 +40,29 @@ theorem ae_left (hx : IsCadlag X) (T : ℝ) :
   exact (sub_eq_zero.mp (norm_le_zero_iff.mp
     (ge_of_tendsto' tendsto_one_div_add_atTop_nhds_zero_nat hs))).symm
 
-def primitive (g : ℝ → ℝ) (t : ℝ) := ∫ s in Ioc 0 t, g s
+def primitive (μ : Measure ℝ) (g : ℝ → ℝ) (t : ℝ) := ∫ s in Ioc 0 t, g s ∂μ
 
-@[simp] theorem primitive_zero (g : ℝ → ℝ) : primitive g 0 = 0 := by
+@[simp] theorem primitive_zero (μ : Measure ℝ) (g : ℝ → ℝ) : primitive μ g 0 = 0 := by
   simp [primitive]
 
-theorem primitive_diff (hg : IntegrableOn g (Ioc 0 T)) {l r : ℝ}
+theorem primitive_diff (hg : IntegrableOn g (Ioc 0 T) μ) {l r : ℝ}
     (hl : 0 ≤ l) (hlr : l ≤ r) (hr : r ≤ T) :
-    primitive g r - primitive g l = ∫ s in Ioc l r, g s := by
+    primitive μ g r - primitive μ g l = ∫ s in Ioc l r, g s ∂μ := by
   have hd : Disjoint (Ioc 0 l) (Ioc l r) := disjoint_left.mpr fun _ h k => h.2.not_gt k.1
   rw [primitive,primitive,← Ioc_union_Ioc_eq_Ioc hl hlr,
     setIntegral_union hd measurableSet_Ioc (hg.mono_set (Ioc_subset_Ioc le_rfl (hlr.trans hr)))
       (hg.mono_set (Ioc_subset_Ioc hl hr)),add_sub_cancel_left]
 
-theorem primitive_continuous (hg : ∀ T : ℝ, 0 ≤ T → IntegrableOn g (Ioc 0 T)) :
-    Continuous (primitive g) := by
+theorem primitive_continuous [NullSingletonClass μ] (hg : ∀ T : ℝ, 0 ≤ T → IntegrableOn g (Ioc 0 T) μ) :
+    Continuous (primitive μ g) := by
   rw [continuous_iff_continuousAt]
   intro t
   let T := max t 0 + 1
   have ht : t < T := (le_max_left t 0).trans_lt (lt_add_one _)
   have hT : 0 < T := (le_max_right t 0).trans_lt (lt_add_one _)
-  have hc : ContinuousOn (primitive g) (Icc 0 T) :=
+  have hc : ContinuousOn (primitive μ g) (Icc 0 T) :=
     intervalIntegral.continuousOn_primitive ((hg T hT.le).congr_set_ae Ioc_ae_eq_Icc.symm)
-  have he (s : ℝ) : primitive g (max s 0) = primitive g s := by
+  have he (s : ℝ) : primitive μ g (max s 0) = primitive μ g s := by
     rcases le_total 0 s with h|h
     · rw [max_eq_left h]
     simp [primitive,Ioc_eq_empty_of_le h,max_eq_right h]
@@ -72,18 +74,18 @@ theorem primitive_continuous (hg : ∀ T : ℝ, 0 ≤ T → IntegrableOn g (Ioc 
   simp only [comp_def,id_eq,he] at hlim
   exact hlim
 
-theorem density_limit (hT : 0 < T) (hg : IntegrableOn g (Ioc 0 T))
+theorem density_limit (hT : 0 < T) (hg : IntegrableOn g (Ioc 0 T) μ)
     {F : ℝ → ℝ → ℝ} {G : ℝ → ℝ} {K : ℝ}
     (hb : ∀ l ∈ Icc 0 T, ∀ r ∈ Icc 0 T, ‖F l r‖ ≤ K)
-    (hl : ∀ᵐ s ∂(volume.restrict (Ioc 0 T)), ∀ l r : ℕ → ℝ,
+    (hl : ∀ᵐ s ∂(μ.restrict (Ioc 0 T)), ∀ l r : ℕ → ℝ,
       Tendsto l atTop (𝓝[<] s) → Tendsto r atTop (𝓝[≥] s) →
       Tendsto (fun n => F (l n) (r n)) atTop (𝓝 (G s))) :
-    Tendsto (cells T (fun l r => F l r * (primitive g r - primitive g l))) atTop
-      (𝓝 (∫ s in Ioc 0 T, G s * g s)) := by
+    Tendsto (cells T (fun l r => F l r * (primitive μ g r - primitive μ g l))) atTop
+      (𝓝 (∫ s in Ioc 0 T, G s * g s ∂μ)) := by
   let f := hg.aestronglyMeasurable.mk g
   have hm : Measurable f := hg.aestronglyMeasurable.stronglyMeasurable_mk.measurable
-  have he : g =ᵐ[volume.restrict (Ioc 0 T)] f := hg.aestronglyMeasurable.ae_eq_mk
-  have hi : IntegrableOn f (Ioc 0 T) := hg.congr he
+  have he : g =ᵐ[μ.restrict (Ioc 0 T)] f := hg.aestronglyMeasurable.ae_eq_mk
+  have hi : IntegrableOn f (Ioc 0 T) μ := hg.congr he
   have h := grid_cell_integrals_tendsto (τ := id) measurable_id hT
     (F := fun l r s => F l r * f s) (g := fun s => G s * f s)
     (w := fun s => K * ‖f s‖) (hi.norm.const_mul K) (fun _ _ => measurable_const.mul hm)
@@ -91,7 +93,7 @@ theorem density_limit (hT : 0 < T) (hg : IntegrableOn g (Ioc 0 T))
       rw [norm_mul]
       exact mul_le_mul_of_nonneg_right (hb l hl r hr) (norm_nonneg _))
     (hl.mono fun s hs l r hl hr _ _ => (hs l r hl hr).mul_const (f s))
-  have he' : (∫ s in Ioc 0 T, G s * g s) = ∫ s in Ioc 0 T, G s * f s :=
+  have he' : (∫ s in Ioc 0 T, G s * g s ∂μ) = ∫ s in Ioc 0 T, G s * f s ∂μ :=
     integral_congr_ae (he.mono fun _ hs => congrArg (_ * ·) hs)
   rw [he']
   apply h.congr

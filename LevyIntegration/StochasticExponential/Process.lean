@@ -38,7 +38,7 @@ def stochasticExponential (B : ξ.MixedBasis) (H : Field d Ω) (X : ℝ≥0 → 
 
 theorem IsProcess.density (hx : B.IsProcess H X) :
     ∀ᵐ ω ∂P, LocalDensity (B.halfDensity H ω) ∧
-      ∀ t : ℝ, primitive (B.halfDensity H ω) t =
+      ∀ t : ℝ, primitive volume (B.halfDensity H ω) t =
         realPath (bracket (B.σ • H) (B.σ • H)) ω t / 2 :=
   (B.pair_process_iff.mp hx).density
 
@@ -55,7 +55,7 @@ theorem IsProcess.exponential_adapted (hx : B.IsProcess H X)
 theorem IsProcess.correction (hx : B.IsProcess H X) :
     ∀ᵐ ω ∂P, LocalDensity (fun s => -B.halfDensity H ω s) ∧
       realPath (B.multiplier H X) ω = product (factors (realPath X ω)) *
-        Exponential.correction (fun s => -B.halfDensity H ω s) :=
+        Exponential.correction volume (fun s => -B.halfDensity H ω s) :=
   (B.pair_process_iff.mp hx).correction
 
 theorem IsProcess.multiplier_cadlag (hx : B.IsProcess H X)

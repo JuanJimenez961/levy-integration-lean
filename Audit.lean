@@ -332,3 +332,11 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.SimpleRule.firstExit_stopping
 #print axioms LevyIntegration.Noise.SimpleRule.IsProcess.zero_of_lag_bound
 #print axioms LevyIntegration.Noise.SimpleRule.SolvesExponential.unique
+
+#print axioms LevyIntegration.Ito.HasRawCovariationAlong.positive_increment
+#print axioms LevyIntegration.Ito.Bracket.Represents.unique
+#print axioms LevyIntegration.Ito.Bracket.Represents.positive
+#print axioms LevyIntegration.Ito.Bracket.variation
+#print axioms LevyIntegration.Noise.matrixBracket_adapted
+#print axioms LevyIntegration.Noise.matrixBracket_predictable
+#print axioms LevyIntegration.Exponential.forward_rule
