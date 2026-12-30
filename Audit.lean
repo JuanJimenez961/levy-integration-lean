@@ -393,3 +393,18 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.KernelModel.IsProcess.decomposition
 #print axioms LevyIntegration.Noise.KernelModel.compensator_formula
 #print axioms LevyIntegration.Noise.KernelModel.characteristics
+
+#print axioms LevyIntegration.Noise.MarkedJump.phase_deterministic
+#print axioms LevyIntegration.Noise.MarkedJump.future_measurable
+#print axioms LevyIntegration.Noise.KernelModel.IsIntegral.countably_additive
+
+#print axioms LevyIntegration.LevyKernel.integrable_iff
+#print axioms LevyIntegration.LevyKernel.components_iff
+#print axioms LevyIntegration.LevyKernel.scaled_exponent
+#print axioms LevyIntegration.LevyKernel.integrated_charFun_pi
+#print axioms LevyIntegration.LevyKernel.phase_future
+#print axioms LevyIntegration.LevyKernel.independently_scattered
+#print axioms LevyIntegration.LevyKernel.window_iff
+#print axioms LevyIntegration.LevyKernel.levy_khintchine
+#print axioms LevyIntegration.LevyKernel.value_independent
+#print axioms LevyIntegration.LevyKernel.countably_additive

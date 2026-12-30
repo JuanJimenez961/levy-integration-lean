@@ -55,32 +55,39 @@ theorem scaled_rate (B : ξ.KernelModel) (q : ST d × Ω) (x : ℝ)
   rw [← lintegral_const_mul' _ _ (ENNReal.pow_ne_top ht)]
   exact lintegral_mono fun z => by rw [mul_assoc]; exact clip_scale hL hc _
 
+theorem scaled_mark_finite {ν : Measure ℝ} {f : ℝ → ℝ}
+    (hf : (∫⁻ z, cutSquare (f z) ∂ν) ≠ ∞) (x : ℝ) :
+    (∫⁻ z, cutSquare (x * f z) ∂ν) ≠ ∞ := by
+  let L := 1 + ‖x‖ₑ
+  have hL : L ≠ ∞ := ENNReal.add_ne_top.mpr ⟨ENNReal.one_ne_top,eNorm_ne_top⟩
+  refine ne_top_of_le_ne_top (ENNReal.mul_ne_top (ENNReal.pow_ne_top (n := 2) hL) hf) ?_
+  rw [← lintegral_const_mul' _ _ (ENNReal.pow_ne_top hL)]
+  exact lintegral_mono fun _ => clip_scale le_self_add le_add_self _
+
 theorem jumpRate_finite (B : ξ.KernelModel) (q : ST d × Ω) (x : ℝ) :
-    B.jumpRate q x ≠ ∞ := by
-  have hL : (1:ℝ≥0∞) + ‖x‖ₑ ≠ ∞ := ENNReal.add_ne_top.mpr ⟨ENNReal.one_ne_top,eNorm_ne_top⟩
-  have h := B.scaled_rate q 1 le_self_add hL (le_add_self (a := ‖x‖ₑ))
-  rw [mul_one] at h
-  have he : B.jumpRate q 1 = ξ.markDensity cutSquare B.K q := by simp [jumpRate,markDensity]
-  rw [he] at h
-  exact ne_top_of_le_ne_top (ENNReal.mul_ne_top (ENNReal.pow_ne_top hL) (B.levy q)) h
+    B.jumpRate q x ≠ ∞ :=
+  scaled_mark_finite (f := fun z => B.K q.2 (q.1,z)) (B.levy q) x
 
 theorem rate_finite (B : ξ.KernelModel) (q : ST d × Ω) (x : ℝ) :
     B.rate q x ≠ ∞ := ENNReal.add_ne_top.mpr
   ⟨ENNReal.add_ne_top.mpr ⟨eNorm_ne_top,B.jumpRate_finite q x⟩,
     ENNReal.rpow_ne_top_of_nonneg (by norm_num) eNorm_ne_top⟩
 
-theorem correction_integrable (B : ξ.KernelModel) (q : ST d × Ω) (x : ℝ) :
-    Integrable (fun z => χ (x * B.K q.2 (q.1,z)) - x * χ (B.K q.2 (q.1,z))) ξ.ν := by
-  have hm := B.kernel_meas q
+theorem correction_integrable_of_levy {ν : Measure ℝ} {f : ℝ → ℝ} (hm : Measurable f)
+    (hf : (∫⁻ z, cutSquare (f z) ∂ν) ≠ ∞) (x : ℝ) :
+    Integrable (fun z => χ (x * f z) - x * χ (f z)) ν := by
   refine ⟨((measurable_χ.comp (measurable_const.mul hm)).sub
     (measurable_const.mul (measurable_χ.comp hm))).aestronglyMeasurable,?_⟩
   rw [hasFiniteIntegral_def,lt_top_iff_ne_top]
   refine ne_top_of_le_ne_top (ENNReal.add_ne_top.mpr
-    ⟨ENNReal.mul_ne_top (show ‖x‖ₑ ≠ ∞ from eNorm_ne_top) (B.jumpRate_finite q x),B.levy q⟩) ?_
-  unfold jumpRate markDensity
-  have h : Measurable (fun z => cutSquare (B.K q.2 (q.1,z))) := cutSquare_meas.comp hm
+    ⟨ENNReal.mul_ne_top (show ‖x‖ₑ ≠ ∞ from eNorm_ne_top) (scaled_mark_finite hf x),hf⟩) ?_
+  have h : Measurable (fun z => cutSquare (f z)) := cutSquare_meas.comp hm
   rw [← lintegral_const_mul' _ _ eNorm_ne_top,← lintegral_add_right _ h]
   exact lintegral_mono fun _ => drift_correction_le _ _
+
+theorem correction_integrable (B : ξ.KernelModel) (q : ST d × Ω) (x : ℝ) :
+    Integrable (fun z => χ (x * B.K q.2 (q.1,z)) - x * χ (B.K q.2 (q.1,z))) ξ.ν :=
+  correction_integrable_of_levy (B.kernel_meas q) (B.levy q) x
 
 theorem driftAt_scale (B : ξ.KernelModel) (q : ST d × Ω) (c x : ℝ) :
     B.driftAt q (c*x) = c * B.driftAt q x +

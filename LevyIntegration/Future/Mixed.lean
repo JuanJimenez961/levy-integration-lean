@@ -26,28 +26,9 @@ theorem IsIntegral.future_vector (hg : ∀ i, B.IsIntegral (deterministic (F i))
     P (A ∩ (fun ω i => G i ω) ⁻¹' S) = P A * P ((fun ω i => G i ω) ⁻¹' S) := by
   choose J Z hj hz _ he using fun i => deterministic_components (hg i) (hf i)
   have hm (i) := (hj i).future_measurable (hf i) (hs i)
-  have hm' : Measurable[ξ.futurePoints s] (fun ω i => J i ω) := by
-    let : MeasurableSpace Ω := ξ.futurePoints s
-    exact Measurable.of_eval hm
   have hs' (i) (y) (h : 0 < y.1) (h' : y.1 ≤ (s:ℝ)) : (B.σ • F i) y = 0 := by
     simp [hs i y h h']
-  have hp := GaussianWhite.joint_future_map hz (fun i => measurable_const.mul (hf i))
-    hs' hm' hA
-  let U := fun ω => (fun i => J i ω,fun i => Z i ω)
-  let R := (fun p : (ι → ℝ) × (ι → ℝ) => p.1 + p.2) ⁻¹' S
-  have hR : MeasurableSet R := (measurable_fst.add measurable_snd) hS
-  have hu : AEMeasurable U P :=
-    (hm'.mono (ξ.futurePoints_le s) le_rfl).aemeasurable.prodMk
-      (AEMeasurable.of_eval fun i => (hz i).memLp.aestronglyMeasurable.aemeasurable)
-  have hr : U ⁻¹' R = (fun ω i => G i ω) ⁻¹' S := by
-    simp only [he]
-    rfl
-  have h := congrArg (fun μ : Measure ((ι → ℝ) × (ι → ℝ)) => μ R) hp
-  change (P.restrict A).map U R = (P A • P.map U) R at h
-  rw [Measure.map_apply_of_aemeasurable hu.restrict hR,
-    Measure.restrict_apply' (ξ.F.le s _ hA),inter_comm,smul_apply,smul_eq_mul,
-    Measure.map_apply_of_aemeasurable hu hR,hr] at h
-  exact h
+  exact GaussianWhite.future_sum_vector hz (fun i => measurable_const.mul (hf i)) hs' hm he hA hS
 
 theorem IsIntegral.future_indep {α : Type*} [MeasurableSpace α] {X : Ω → α}
     (hg : ∀ i, B.IsIntegral (deterministic (F i)) (G i)) (hf : ∀ i, Measurable (F i))
