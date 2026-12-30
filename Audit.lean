@@ -278,3 +278,10 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.GaussianWhite.SolvesPairExponential.unique
 #print axioms LevyIntegration.Noise.GaussianWhite.exists_unique_pair_doleansDade
 #print axioms LevyIntegration.Noise.MixedBasis.solves_pair_iff
+
+#print axioms LevyIntegration.Noise.SimpleRule.DaniellIntegrable.exists_extension
+#print axioms LevyIntegration.Noise.SimpleRule.Extension.tendsto
+#print axioms LevyIntegration.Noise.GaussianWhite.colored_original_criterion
+#print axioms LevyIntegration.Noise.GaussianWhite.pure_colored_original_iff
+#print axioms LevyIntegration.Noise.GaussianWhite.signed_original_criterion
+#print axioms LevyIntegration.Noise.GaussianWhite.signed_original_iff

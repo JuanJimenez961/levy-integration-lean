@@ -1,6 +1,7 @@
 module
 
 public import LevyIntegration.Gaussian.Carrier
+public import LevyIntegration.Gaussian.Complete
 public import LevyIntegration.Gaussian.Test
 public import LevyIntegration.Gaussian.Isonormal
 public import LevyIntegration.Gaussian.LocalValues

@@ -82,10 +82,13 @@ theorem test_limit {S U : ℕ → Field d Ω} {K : ℕ → Ω → ℝ} (hp : ξ.
   exact le_iSup_of_le (U n) (le_iSup_of_le (hu n) (le_iSup_of_le (hb n)
     (le_iSup_of_le (K n) (le_iSup_of_le (hk n) le_rfl))))
 
-theorem Extension.unique {D : ξ.SimpleRule} (hi : D.Extension H I) (hj : D.Extension H J)
-    (hp : ξ.Predictable H) : I =ᵐ[P] J := by
-  obtain ⟨S,K,hs,hk,hm,hki⟩ := hi
-  obtain ⟨T,L,ht,hl,hn,hlj⟩ := hj
+theorem test_difference {S T : ℕ → Field d Ω} {K L : ℕ → Ω → ℝ}
+    (hp : ξ.Predictable H)
+    (hs : ∀ n, ξ.SimpleField (S n)) (hk : ∀ n, D.value (S n) (K n))
+    (hm : Tendsto (fun n => D.outerMean (H-S n)) atTop (𝓝 0))
+    (ht : ∀ n, ξ.SimpleField (T n)) (hl : ∀ n, D.value (T n) (L n))
+    (hn : Tendsto (fun n => D.outerMean (H-T n)) atTop (𝓝 0)) :
+    TendstoInMeasure P (fun n ω => K n ω - L n ω) atTop (fun _ => 0) := by
   choose F G hF hG hf hg heq using fun j => split_half hp (hs j) (ht j)
   choose X hX using fun j => D.exists_value (F j) (hF j)
   choose Y hY using fun j => D.exists_value (G j) (hG j)
@@ -100,9 +103,23 @@ theorem Extension.unique {D : ξ.SimpleRule} (hi : D.Extension H I) (hj : D.Exte
     rw [heq j] at h
     exact D.unique ((hs j).sub (ht j)) h (D.sub (hs j) (ht j) (hk j) (hl j))
   rw [sub_self] at hz
-  have h := tendstoInMeasure_ae_unique (tendstoInMeasure_sub_real hki hlj)
-    (hz.congr he (Filter.EventuallyEq.refl _ _))
-  exact h.mono fun _ hω => sub_eq_zero.mp hω
+  exact hz.congr he (Filter.EventuallyEq.refl _ _)
+
+/-- Independence of the approximating sequence in the Daniell extension. -/
+theorem Extension.tendsto {D : ξ.SimpleRule} (hi : D.Extension H I) (hp : ξ.Predictable H)
+    {T : ℕ → Field d Ω} {L : ℕ → Ω → ℝ}
+    (ht : ∀ n, ξ.SimpleField (T n)) (hl : ∀ n, D.value (T n) (L n))
+    (hn : Tendsto (fun n => D.outerMean (H-T n)) atTop (𝓝 0)) :
+    TendstoInMeasure P L atTop I := by
+  obtain ⟨S,K,hs,hk,hm,hki⟩ := hi
+  have hz := D.test_difference hp hs hk hm ht hl hn
+  have h := tendstoInMeasure_sub_real hki hz
+  simpa only [sub_sub_cancel,show (fun _ : Ω => (0:ℝ)) = 0 from rfl,sub_zero] using h
+
+theorem Extension.unique {D : ξ.SimpleRule} (hi : D.Extension H I) (hj : D.Extension H J)
+    (hp : ξ.Predictable H) : I =ᵐ[P] J := by
+  obtain ⟨T,L,ht,hl,hn,hlj⟩ := hj
+  exact tendstoInMeasure_ae_unique (hi.tendsto hp ht hl hn) hlj
 
 end SimpleRule
 

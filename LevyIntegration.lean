@@ -20,3 +20,4 @@ public import LevyIntegration.Future
 public import LevyIntegration.Estimates
 public import LevyIntegration.Pair
 public import LevyIntegration.Source
+public import LevyIntegration.Color
