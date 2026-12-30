@@ -260,3 +260,14 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Source.IndependentExtension.basis
 #print axioms LevyIntegration.Source.IndependentExtension.lift_predictable
 #print axioms LevyIntegration.Source.IndependentExtension.lift_process
+
+#print axioms LevyIntegration.Source.Poisson.spec
+#print axioms LevyIntegration.Source.Poisson.Spec.indep_regions
+#print axioms LevyIntegration.Source.Poisson.Spec.conditional
+#print axioms LevyIntegration.Source.Poisson.driver
+#print axioms LevyIntegration.Source.sigmaFinite_of_jumpMoment
+#print axioms LevyIntegration.Source.Triplet.basis
+#print axioms LevyIntegration.Source.Triplet.levy_khintchine
+#print axioms LevyIntegration.Source.Triplet.independently_scattered
+#print axioms LevyIntegration.Source.Triplet.countably_additive
+#print axioms LevyIntegration.Source.Triplet.process_criterion
