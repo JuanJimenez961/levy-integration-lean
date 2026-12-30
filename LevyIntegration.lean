@@ -12,3 +12,4 @@ public import LevyIntegration.DoleansDade
 public import LevyIntegration.Gaussian
 public import LevyIntegration.Mixed
 public import LevyIntegration.Quadratic
+public import LevyIntegration.Calculus

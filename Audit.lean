@@ -176,3 +176,7 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.MixedBasis.ito
 #print axioms LevyIntegration.Noise.GaussianWhite.colored_ito
 #print axioms LevyIntegration.Noise.jump_ito
+#print axioms LevyIntegration.Noise.IntegralLaws.gradient
+#print axioms LevyIntegration.Noise.MixedBasis.ito_of_fields
+#print axioms LevyIntegration.Noise.GaussianWhite.colored_ito_process
+#print axioms LevyIntegration.Noise.exists_jump_ito_process
