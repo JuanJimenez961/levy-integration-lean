@@ -351,3 +351,14 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.local_marked_criterion
 #print axioms LevyIntegration.Noise.RealPredictable.markedJump_process
 #print axioms LevyIntegration.Noise.RealPredictable.marked_grid
+
+#print axioms LevyIntegration.Noise.KernelModel.mean_tendsto_iff
+#print axioms LevyIntegration.Noise.KernelModel.daniell_criterion
+#print axioms LevyIntegration.Noise.KernelModel.extension_iff
+#print axioms LevyIntegration.Noise.KernelModel.process_criterion
+#print axioms LevyIntegration.Noise.KernelModel.IsProcess.gridVariation
+#print axioms LevyIntegration.Noise.KernelModel.IsProcess.jumps
+#print axioms LevyIntegration.Noise.KernelModel.associativity
+#print axioms LevyIntegration.Noise.MixedBasis.kernel_integral_iff
+#print axioms LevyIntegration.Noise.MixedBasis.kernel_process_iff
+#print axioms LevyIntegration.Noise.MixedBasis.kernel_mean
