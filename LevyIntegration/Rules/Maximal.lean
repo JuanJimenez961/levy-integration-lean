@@ -26,11 +26,15 @@ variable {X Y : ℝ≥0 → Ω → ℝ} {τ : Ω → WithTop ℝ≥0} {V : ℕ �
 
 open MaximalInequality
 
-theorem IsProcess.maximal (hx : D.IsProcess H X) (hd : D.OrderContinuousOnSimple)
-    (hl : D.Local) (ha : Adapted ξ.F X)
+/-- A bound on the truncated first moments at stopping times controls
+the maximum, including the right endpoint. The paths need only be
+right-continuous almost surely. -/
+theorem maximal_of_stopped {ℱ : Filtration ℝ≥0 m} (ha : Adapted ℱ X)
     (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) (t : ℝ≥0)
-    {ε : ℝ≥0∞} (he : 0 < ε) :
-    P {ω | ε < runningSup X t ω} ≤ D.mean (upTo t H) / min 1 ε := by
+    {c ε : ℝ≥0∞} (he : 0 < ε) (hs : ∀ τ, IsStoppingTime ℱ τ →
+      AEMeasurable (stoppedProcess X τ t) P ∧
+      (∫⁻ ω, min 1 ‖stoppedProcess X τ t ω‖ₑ ∂P) ≤ c) :
+    P {ω | ε < runningSup X t ω} ≤ c / min 1 ε := by
   let A := fun n => {ω | ε < ENNReal.ofReal (peak X (sampleTimes t n) ω)}
   have hm : Monotone A := by
     intro i j hij ω hi
@@ -47,17 +51,26 @@ theorem IsProcess.maximal (hx : D.IsProcess H X) (hd : D.OrderContinuousOnSimple
   refine iSup_le fun n => ?_
   obtain ⟨τ,hτ,hb⟩ := peak_stop ha (sampleTimes_le t n) ⟨t,Finset.mem_insert_self _ _⟩ 1 ε
   simp only [ENNReal.rpow_one] at hb
-  have hu := hx.stopped hd hl hτ hr
-  have hv := hu.value t
-  have hb' := (hv.mean_bound hd (hu.predictable.upTo t)).trans
-    (D.mean_mono (upTo_stopAt_le _ _ _))
+  obtain ⟨hmτ,hb'⟩ := hs τ hτ
   have hm' : AEMeasurable (fun ω => min 1 ‖stoppedProcess X τ t ω‖ₑ) P :=
-    aemeasurable_const.min hv.aemeasurable.eNorm
+    aemeasurable_const.min hmτ.eNorm
   refine (measure_mono ?_).trans ((meas_ge_le_lintegral_div hm' (lt_min zero_lt_one he).ne'
     (ne_top_of_le_ne_top ENNReal.one_ne_top (min_le_left _ _))).trans
     (ENNReal.div_le_div_right hb' _))
   intro ω hω
   exact min_le_min le_rfl (hb ω (le_of_lt hω))
+
+theorem IsProcess.maximal (hx : D.IsProcess H X) (hd : D.OrderContinuousOnSimple)
+    (hl : D.Local) (ha : Adapted ξ.F X)
+    (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) (t : ℝ≥0)
+    {ε : ℝ≥0∞} (he : 0 < ε) :
+    P {ω | ε < runningSup X t ω} ≤ D.mean (upTo t H) / min 1 ε := by
+  apply maximal_of_stopped ha hr t he
+  intro τ hτ
+  have hu := hx.stopped hd hl hτ hr
+  have hv := hu.value t
+  exact ⟨hv.aemeasurable,(hv.mean_bound hd (hu.predictable.upTo t)).trans
+    (D.mean_mono (upTo_stopAt_le _ _ _))⟩
 
 theorem IsProcess.uniform_bound (hx : D.IsProcess H X) (hd : D.OrderContinuousOnSimple)
     (hl : D.Local) (ha : Adapted ξ.F X)

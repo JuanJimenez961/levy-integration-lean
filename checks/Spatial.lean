@@ -146,6 +146,21 @@ theorem averaging {β : Type*} [mb : MeasurableSpace β] {ρ : Measure β} [SFin
   rw [e] at he
   exact ⟨I,hI,fun a => (hv a).unique (hi.smul _),hf,he.unique (hi.smul _)⟩
 
+/-- Even though the whole half-line has infinite mass, a single
+sequence of globally admissible simple fields works on every horizon. -/
+theorem site_approximation :
+    ∃ (X : ℝ≥0 → Ω → ℝ) (S : ℕ → Integrand Unit Ω) (V : ℕ → ℝ≥0 → Ω → ℝ),
+      T.IsProcess C 1 X ∧
+      (∀ n, Spatial.Simple μ (noise 1) (S n) ∧ Transport.Admissible μ C (S n) ∧
+        T.IsProcess C (S n) (V n)) ∧
+      ∀ᵐ ω ∂P, ∀ t : ℝ≥0,
+        TendstoUniformlyOn (fun n s => V n s ω) (fun s => X s ω) Filter.atTop (Iic t) := by
+  obtain ⟨X,hx,_,_,hc,_⟩ := (T.process_criterion C constant_predictable).mpr local_unit
+  obtain ⟨S,V,hv,_,_,_,hu⟩ := hx.uniform_approximation
+    (ae_of_all _ fun ω => (hc ω).isRightContinuous)
+  exact ⟨X,S,V,hx,fun n => ⟨(hv n).1,(hv n).2.1,(hv n).2.2.1⟩,hu⟩
+
+#print axioms site_approximation
 #print axioms averaging
 #print axioms at_cutoff
 #print axioms infinite_domain

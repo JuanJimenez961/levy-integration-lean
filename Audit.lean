@@ -509,3 +509,13 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Spatial.Transport.Represents.fubini_of_envelope
 #print axioms LevyIntegration.Spatial.Transport.Represents.daniell_fubini
 #print axioms LevyIntegration.Spatial.Transport.fubini_of_envelope
+
+#print axioms LevyIntegration.exists_uniform_subseq_of_ucp
+#print axioms LevyIntegration.Noise.SimpleRule.maximal_of_stopped
+#print axioms LevyIntegration.Noise.KernelModel.IsProcess.maximal
+#print axioms LevyIntegration.Noise.KernelModel.IsProcess.ucp
+#print axioms LevyIntegration.Noise.KernelModel.IsProcess.stopped
+#print axioms LevyIntegration.Spatial.Transport.Represents.maximal
+#print axioms LevyIntegration.Spatial.Transport.Represents.ucp
+#print axioms LevyIntegration.Spatial.Transport.Represents.uniform_approximation
+#print axioms LevyIntegration.Spatial.Transport.IsProcess.uniform_approximation
