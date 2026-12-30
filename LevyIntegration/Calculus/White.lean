@@ -50,7 +50,7 @@ theorem ito_process (hv : ∀ i, W.IsProcess (F i) (V i))
     filter_upwards [continuousBracket_spec (fun i => (hv i).predictable)
       (fun i => (hv i).finite) hT.le] with ω hω
     exact funext fun i => funext fun j => (hω i j).1
-  have he := W.laws.changeOfVariables (fun i => (hv i).predictable)
+  have he := W.laws.changeOfVariables (μ := fun _ => volume) (fun i => (hv i).predictable)
     (fun i => (hv i).value) (fun i => (hv i).adapted)
     (ae_all_iff.mpr fun i => ((hv i).continuous (hr i)).mono fun _ h => h.isCadlag) hf hz.value hzc
     (fun T => continuousBracket T F) (fun _ => rawCovariation hv hr) (fun _ _ => rfl) hd

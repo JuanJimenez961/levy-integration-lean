@@ -320,3 +320,11 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.SimpleRule.DaniellIntegrable.path_limit
 #print axioms LevyIntegration.Noise.SimpleRule.Regular.laws
 #print axioms LevyIntegration.Noise.SimpleRule.IsProcess.stoppedValue
+
+#print axioms LevyIntegration.Noise.SimpleRule.IsProcess.left_sums_ucp
+#print axioms LevyIntegration.Noise.SimpleRule.IsProcess.gridVariation
+#print axioms LevyIntegration.Noise.SimpleRule.IsProcess.squareClock
+#print axioms LevyIntegration.Ito.SquareClock.split
+#print axioms LevyIntegration.Ito.MatrixClocks.polarized
+#print axioms LevyIntegration.Noise.SimpleRule.Regular.exists_bracket
+#print axioms LevyIntegration.Noise.SimpleRule.Regular.ito_of_fields

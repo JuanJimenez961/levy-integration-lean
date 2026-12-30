@@ -7,8 +7,9 @@ import Mathlib.Analysis.Normed.Group.Tannery
 
 /-! # Extending the change-of-variables formula to all horizons
 
-The density of the continuous bracket is fixed independently of the horizon.
+The clock and density of the continuous bracket are fixed independently of the horizon.
 The jump remainder is summed over actual times, with the right endpoint included.
+The default time measure is Lebesgue measure.
 -/
 
 open MeasureTheory Set Filter Function TopologicalSpace
@@ -23,22 +24,26 @@ def hessianIntegrand (X : ℝ → ι → ℝ) (f : (ι → ℝ) → ℝ) (D : ι
     (i j : ι) (s : ℝ) :=
   hessian f (leftLim X s) (Pi.single i 1) (Pi.single j 1) * D i j s
 
-def hessianIntegral (X : ℝ → ι → ℝ) (f : (ι → ℝ) → ℝ) (D : ι → ι → ℝ → ℝ) (t : ℝ) :=
-  (∑ i, ∑ j, ∫ s in Ioc 0 t, hessianIntegrand X f D i j s) / 2
+def hessianIntegral (X : ℝ → ι → ℝ) (f : (ι → ℝ) → ℝ) (D : ι → ι → ℝ → ℝ)
+    (t : ℝ) (μ : Measure ℝ := volume) :=
+  (∑ i, ∑ j, ∫ s in Ioc 0 t, hessianIntegrand X f D i j s ∂μ) / 2
 
-def HessianIntegrable (X : ℝ → ι → ℝ) (f : (ι → ℝ) → ℝ) (D : ι → ι → ℝ → ℝ) (t : ℝ) : Prop :=
-  ∀ i j, IntegrableOn (hessianIntegrand X f D i j) (Ioc 0 t) volume
+def HessianIntegrable (X : ℝ → ι → ℝ) (f : (ι → ℝ) → ℝ) (D : ι → ι → ℝ → ℝ) (t : ℝ)
+    (μ : Measure ℝ := volume) : Prop :=
+  ∀ i j, IntegrableOn (hessianIntegrand X f D i j) (Ioc 0 t) μ
 
 /-- The stochastic integral of the gradient is Z. The formula includes
 absolute summability of the residual jumps. -/
 def ChangeOfVariables (X : ℝ → ι → ℝ) (f : (ι → ℝ) → ℝ)
-    (D : ι → ι → ℝ → ℝ) (Z : ℝ → ℝ) (t : ℝ) : Prop :=
+    (D : ι → ι → ℝ → ℝ) (Z : ℝ → ℝ) (t : ℝ) (μ : Measure ℝ := volume) : Prop :=
   HasSum (fun s : Ioc 0 t => f (X s) - f (leftLim X s) -
     fderiv ℝ f (leftLim X s) (X s - leftLim X s))
-    (f (X t) - f (X 0) - Z t - hessianIntegral X f D t)
+    (f (X t) - f (X 0) - Z t - hessianIntegral X f D t μ)
 
-theorem HessianIntegrable.right (hi : HessianIntegrable X f D T) (ht : 0 ≤ t) (hT : t < T) :
-    ContinuousWithinAt (hessianIntegral X f D) (Ioi t) t := by
+variable {μ : Measure ℝ} [NullSingletonClass μ]
+
+theorem HessianIntegrable.right (hi : HessianIntegrable X f D T μ) (ht : 0 ≤ t) (hT : t < T) :
+    ContinuousWithinAt (fun u => hessianIntegral X f D u μ) (Ioi t) t := by
   unfold ContinuousWithinAt hessianIntegral
   apply Tendsto.div_const
   apply tendsto_finsetSum
@@ -68,8 +73,8 @@ theorem partialSum_right {g : ℝ → ℝ} (hg : Summable ((Ioc 0 T).indicator g
 theorem changeOfVariables_of_dense (hx : IsRightContinuous X) (hf : Continuous f)
     (hz : IsRightContinuous Z)
     (h : ∀ n : ℕ, 0 < denseSeq ℝ n →
-      HessianIntegrable X f D (denseSeq ℝ n) ∧ ChangeOfVariables X f D Z (denseSeq ℝ n))
-    (ht : 0 ≤ t) : HessianIntegrable X f D t ∧ ChangeOfVariables X f D Z t := by
+      HessianIntegrable X f D (denseSeq ℝ n) μ ∧ ChangeOfVariables X f D Z (denseSeq ℝ n) μ)
+    (ht : 0 ≤ t) : HessianIntegrable X f D t μ ∧ ChangeOfVariables X f D Z t μ := by
   obtain ⟨_,⟨k,rfl⟩,hk,_⟩ := (denseRange_denseSeq ℝ).exists_between (lt_add_one t)
   obtain ⟨hi,hs⟩ := h k (ht.trans_lt hk)
   refine ⟨fun i j => (hi i j).mono_set (Ioc_subset_Ioc le_rfl hk.le),?_⟩
@@ -80,7 +85,7 @@ theorem changeOfVariables_of_dense (hx : IsRightContinuous X) (hf : Continuous f
   rw [indicator_indicator,inter_eq_left.mpr (Ioc_subset_Ioc le_rfl hk.le)] at hm
   apply (hasSum_subtype_iff_indicator (f := g) (s := Ioc 0 t)).mpr
   rw [← show (∑' s, (Ioc 0 t).indicator g s) =
-    f (X t) - f (X 0) - Z t - hessianIntegral X f D t from ?_]
+    f (X t) - f (X 0) - Z t - hessianIntegral X f D t μ from ?_]
   · exact hm.hasSum
   apply tendsto_nhds_unique_of_frequently_eq (partialSum_right hg hk).tendsto
     (((((hf.tendsto _).comp (hx t)).sub_const (f (X 0))).sub (hz t)).sub
