@@ -362,3 +362,22 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.MixedBasis.kernel_integral_iff
 #print axioms LevyIntegration.Noise.MixedBasis.kernel_process_iff
 #print axioms LevyIntegration.Noise.MixedBasis.kernel_mean
+
+#print axioms LevyIntegration.Noise.KernelModel.weighted_integral
+#print axioms LevyIntegration.Noise.KernelModel.exists_normalizer
+#print axioms LevyIntegration.Noise.KernelModel.normalized_regular
+#print axioms LevyIntegration.Noise.KernelModel.laws
+#print axioms LevyIntegration.Noise.KernelModel.full_process_criterion
+#print axioms LevyIntegration.Noise.KernelModel.IsProcess.stoppedValue
+#print axioms LevyIntegration.Noise.KernelModel.weighted_mean
+#print axioms LevyIntegration.Noise.KernelModel.mean_iff_cap
+#print axioms LevyIntegration.Noise.KernelModel.full_integrable_iff
+#print axioms LevyIntegration.Noise.KernelModel.full_extension_iff
+#print axioms LevyIntegration.Noise.KernelModel.full_daniell_criterion
+#print axioms LevyIntegration.Noise.KernelModel.full_associativity
+#print axioms LevyIntegration.Noise.KernelModel.rawCovariation
+#print axioms LevyIntegration.Noise.KernelModel.ito_of_fields
+#print axioms LevyIntegration.Noise.KernelModel.matrix_represents
+#print axioms LevyIntegration.Noise.KernelModel.IsProcess.doleansDade_formula
+#print axioms LevyIntegration.Noise.KernelModel.IsProcess.doleansDade_equation
+#print axioms LevyIntegration.Noise.KernelModel.exists_unique_doleansDade

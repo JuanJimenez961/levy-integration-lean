@@ -15,6 +15,27 @@ open Ito
 variable {d : ℕ} {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω}
     {ξ : Noise d P} {H G : Field d Ω} {X Y : ℝ≥0 → Ω → ℝ} {T : ℝ}
 
+theorem squareSlices {μ : Measure (Mark d)} (hs : SimpleSample μ) (R : Mark d → ℝ)
+    (hi : IntegrableOn (fun a => R a ^ 2) (markTime ⁻¹' Ioc 0 T) μ) :
+    ∀ t ∈ Icc 0 T, HasSum (fun s : Ioc 0 T =>
+      (Ioc 0 t).indicator (fun _ => sliceValue μ R s ^ 2) s)
+      (cumulative markTime μ (fun a => R a^2) t) := by
+  intro t ht
+  let f := fun (s x : ℝ) => (Ioc 0 t).indicator (fun _ => x^2) s
+  have hfi : Integrable (fun a => f (markTime a) (R a)) μ :=
+    (integrable_indicator_iff (measurable_markTime measurableSet_Ioc)).mpr
+      (hi.mono_set (preimage_mono (Ioc_subset_Ioc le_rfl ht.2)))
+  have hh := hs.hasSum_slices R f (by simp [f,indicator]) hfi
+  have hsup : support (fun s => f s (sliceValue μ R s)) ⊆ Ioc 0 T := by
+    intro s h
+    have hm : s ∈ Ioc 0 t := by
+      by_contra hn
+      apply h
+      exact indicator_of_notMem hn _
+    exact Ioc_subset_Ioc le_rfl ht.2 hm
+  rw [cumulative,← integral_indicator (measurable_markTime measurableSet_Ioc)]
+  exact (hasSum_subtype_iff_of_support_subset hsup).mpr hh
+
 theorem jumpSquare_hasSum (hp : ξ.Predictable H) (ha : ξ.LocallyAdmissible H) (hT : 0 < T) :
     ∀ᵐ ω ∂P, ∀ t ∈ Icc 0 T,
       HasSum (fun s : Ioc 0 T =>
@@ -24,30 +45,24 @@ theorem jumpSquare_hasSum (hp : ξ.Predictable H) (ha : ξ.LocallyAdmissible H) 
   rw [transform_upTo H _ (fun x => x ^ 2) (by simp),Real.coe_toNNReal T hT.le,
     integrable_indicator_iff (measurable_markTime measurableSet_Ioc)] at hi
   intro t ht
-  let f := fun (s x : ℝ) => (Ioc 0 t).indicator (fun _ => x^2) s
-  have hfi : Integrable (fun a => f (markTime a) (jump H ω a)) (ξ.N ω) :=
-    (integrable_indicator_iff (measurable_markTime measurableSet_Ioc)).mpr
-      (hi.mono_set (preimage_mono (Ioc_subset_Ioc le_rfl ht.2)))
-  have hh := hs.hasSum_slices (jump H ω) f (by simp [f,indicator]) hfi
-  have hsup : support (fun s => f s (sliceValue (ξ.N ω) (jump H ω) s)) ⊆ Ioc 0 T := by
-    intro s h
-    have hm : s ∈ Ioc 0 t := by
-      by_contra hn
-      apply h
-      exact indicator_of_notMem hn _
-    exact Ioc_subset_Ioc le_rfl ht.2 hm
-  rw [jumpSquare_cumulative,cumulative,← integral_indicator (measurable_markTime measurableSet_Ioc)]
-  exact (hasSum_subtype_iff_of_support_subset hsup).mpr hh
+  rw [jumpSquare_cumulative]
+  exact squareSlices hs _ hi t ht
+
+theorem sliceValue_add_mark {μ : Measure (Mark d)} (hs : SimpleSample μ)
+    (R S : Mark d → ℝ) (s : ℝ) :
+    sliceValue μ (R+S) s = sliceValue μ R s + sliceValue μ S s := by
+  by_cases h : s ∈ markTime '' {a | μ {a} ≠ 0}
+  · obtain ⟨a,ha,rfl⟩ := h
+    simp only [hs.sliceValue_at _ a ha,Pi.add_apply]
+  · simp [sliceValue,Measure.restrict_eq_zero.mpr (hs.slice_null h)]
 
 omit m in
 theorem sliceValue_add {μ : Measure (Mark d)} (hs : SimpleSample μ)
     (H G : Field d Ω) (ω : Ω) (s : ℝ) :
     sliceValue μ (jump (H+G) ω) s =
       sliceValue μ (jump H ω) s + sliceValue μ (jump G ω) s := by
-  by_cases h : s ∈ markTime '' {a | μ {a} ≠ 0}
-  · obtain ⟨a,ha,rfl⟩ := h
-    simp only [hs.sliceValue_at _ a ha,jump,Pi.add_apply,add_mul]
-  · simp [sliceValue,Measure.restrict_eq_zero.mpr (hs.slice_null h)]
+  have he : jump (H+G) ω = jump H ω + jump G ω := funext fun _ => add_mul _ _ _
+  rw [he,sliceValue_add_mark hs]
 
 def jumpCross (ξ : Noise d P) (H G : Field d Ω) (ω : Ω) (t : ℝ) :=
   (realPath (ξ.jumpSquare (H+G)) ω t - realPath (ξ.jumpSquare H) ω t -
