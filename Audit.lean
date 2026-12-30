@@ -254,3 +254,9 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Source.Gaussian.isonormal
 #print axioms LevyIntegration.Source.Gaussian.continuous_process
 #print axioms LevyIntegration.Source.Gaussian.colored_process
+
+#print axioms LevyIntegration.Source.PoissonDriver.hits_augmented
+#print axioms LevyIntegration.Source.PoissonDriver.noise
+#print axioms LevyIntegration.Source.IndependentExtension.basis
+#print axioms LevyIntegration.Source.IndependentExtension.lift_predictable
+#print axioms LevyIntegration.Source.IndependentExtension.lift_process
