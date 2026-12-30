@@ -33,15 +33,6 @@ output represents a discarded point of the driving Poisson measure. -/
 def sample (x : α) (z : ℝ) : ℝ :=
   J.draw (encode_embedding.invFun z).1 x (encode_embedding.invFun z).2
 
-private theorem combine_measurable {F : ℕ → α → unitInterval → ℝ}
-    (hf : ∀ n, Measurable (uncurry (F n))) {v : ℝ → ℕ × unitInterval}
-    (hv : Measurable v) :
-    Measurable (uncurry (fun x z => F (v z).1 x (v z).2)) := by
-  let g := fun p : ℕ × (α × unitInterval) => F p.1 p.2.1 p.2.2
-  have hm : Measurable g := measurable_from_prod_countable_right hf
-  have hd : Measurable (fun p : α × ℝ => v p.2) := hv.comp measurable_snd
-  exact hm.comp (hd.fst.prodMk (measurable_fst.prodMk hd.snd))
-
 theorem sample_measurable : Measurable (uncurry J.sample) :=
   combine_measurable J.draw_measurable encode_embedding.measurable_invFun
 

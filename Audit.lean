@@ -431,3 +431,18 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.LocalTriplet.predictable_daniell_criterion
 #print axioms LevyIntegration.LocalTriplet.predictable_process_criterion
 #print axioms LevyIntegration.LocalTriplet.predictable_characteristics
+
+#print axioms LevyIntegration.Spatial.sample_space
+#print axioms LevyIntegration.Spatial.Transport.exists_kernel
+
+#print axioms LevyIntegration.Spatial.Transport.pull_predictable
+#print axioms LevyIntegration.Spatial.Transport.random_daniell_criterion
+#print axioms LevyIntegration.Spatial.Transport.random_process_criterion
+#print axioms LevyIntegration.Spatial.Transport.integral_criterion
+#print axioms LevyIntegration.Spatial.Transport.process_criterion
+#print axioms LevyIntegration.Spatial.Transport.charFun_pi
+#print axioms LevyIntegration.Spatial.Transport.independently_scattered
+#print axioms LevyIntegration.Spatial.Transport.control_preimage
+#print axioms LevyIntegration.Spatial.Transport.levy_khintchine
+#print axioms LevyIntegration.Spatial.Transport.value_independent
+#print axioms LevyIntegration.Spatial.Transport.countably_additive_ae

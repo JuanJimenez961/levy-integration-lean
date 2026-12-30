@@ -65,22 +65,14 @@ theorem sum_layers (x : α) (hs : MeasurableSet s) (hz : 0 ∉ s) :
     ← inter_iUnion,iUnion_disjointed,levels_cover]
   exact congrArg _ (inter_eq_self_of_subset_left fun _ h he => hz (mem_singleton_iff.mp he ▸ h))
 
-def unitBlock (n : ℕ) : Kernel α ℝ :=
-  block (J.layer (Nat.unpair n).1) (Nat.unpair n).2
+def unitBlock := Randomization.unitBlock J.layer
 
 instance (n : ℕ) : IsMarkovKernel (J.unitBlock n) :=
-  block_markov _ (J.layer_finite _) _
+  unitBlock_markov _ J.layer_finite n
 
 theorem sum_blocks (x : α) (hs : MeasurableSet s) (hz : 0 ∉ s) :
-    ∑' n, J.unitBlock n x s = J.measure x s := by
-  rw [← Nat.pairEquiv.tsum_eq (fun n => J.unitBlock n x s)]
-  have h (ij : ℕ × ℕ) : J.unitBlock (Nat.pairEquiv ij) x s =
-      block (J.layer ij.1) ij.2 x s := by
-    rw [unitBlock,show Nat.unpair (Nat.pairEquiv ij) = ij from Nat.pairEquiv.symm_apply_apply ij]
-  simp_rw [h]
-  rw [tsum_prod (f := fun i j => block (J.layer i) j x s)]
-  simp_rw [fun i => block_sum (J.layer i) x hz]
-  exact J.sum_layers x hs hz
+    ∑' n, J.unitBlock n x s = J.measure x s :=
+  (sum_unitBlock J.layer x hz).trans (J.sum_layers x hs hz)
 
 instance sFinite : IsSFiniteKernel J.measure := by
   let u := ({0} : Set ℝ)ᶜ

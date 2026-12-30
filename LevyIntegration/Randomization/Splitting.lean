@@ -69,5 +69,32 @@ theorem block_sum (x : α) (hz : 0 ∉ s) :
     (fun _ hi => by simp [weight,Finset.mem_range.mp hi]),Finset.sum_const,Finset.card_range,
     nsmul_eq_mul,ENNReal.mul_inv_cancel (by simp [count]) (by finiteness),one_mul]
 
+variable (κs : ℕ → Kernel α ℝ)
+
+def unitBlock (n : ℕ) : Kernel α ℝ :=
+  block (κs (Nat.unpair n).1) (Nat.unpair n).2
+
+theorem unitBlock_markov (h : ∀ n x, κs n x univ ≠ ∞) (n : ℕ) : IsMarkovKernel (unitBlock κs n) :=
+  block_markov _ (h _) _
+
+theorem sum_unitBlock (x : α) (hz : 0 ∉ s) :
+    ∑' n, unitBlock κs n x s = ∑' i, κs i x s := by
+  rw [← Nat.pairEquiv.tsum_eq (fun n => unitBlock κs n x s)]
+  have h (ij : ℕ × ℕ) : unitBlock κs (Nat.pairEquiv ij) x s =
+      block (κs ij.1) ij.2 x s := by
+    rw [unitBlock,show Nat.unpair (Nat.pairEquiv ij) = ij from Nat.pairEquiv.symm_apply_apply ij]
+  simp_rw [h]
+  rw [tsum_prod (f := fun i j => block (κs i) j x s)]
+  simp_rw [fun i => block_sum (κs i) x hz]
+
+theorem combine_measurable {F : ℕ → α → unitInterval → ℝ}
+    (hf : ∀ n, Measurable (uncurry (F n))) {v : ℝ → ℕ × unitInterval}
+    (hv : Measurable v) :
+    Measurable (uncurry (fun x z => F (v z).1 x (v z).2)) := by
+  let g := fun p : ℕ × (α × unitInterval) => F p.1 p.2.1 p.2.2
+  have hm : Measurable g := measurable_from_prod_countable_right hf
+  have hd : Measurable (fun p : α × ℝ => v p.2) := hv.comp measurable_snd
+  exact hm.comp (hd.fst.prodMk (measurable_fst.prodMk hd.snd))
+
 end Randomization
 end LevyIntegration
