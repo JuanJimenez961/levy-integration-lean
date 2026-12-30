@@ -19,6 +19,39 @@ variable {d : ℕ} {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω}
     {ξ : Noise d P} {H G : Field d Ω} {X Y : ℝ≥0 → Ω → ℝ} {T : ℝ}
 open Exponential
 
+/-- Signed product associated to a driver and a cumulative continuous bracket. -/
+def signedExponential (A X : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :=
+  jumpProduct X t ω * Real.exp (-(A t ω / 2)) * Real.exp (X t ω)
+
+theorem signedExponential_formula (A : ℝ≥0 → Ω → ℝ) (hx : ∀ᵐ ω ∂P, X 0 ω = 0)
+    (hh : ∀ᵐ ω ∂P, SquareJumps (realPath X ω)) :
+    ∀ᵐ ω ∂P, ∀ t : ℝ≥0,
+      let j := fun s : Ioc (0:ℝ) (t:ℝ) => pathDelta (realPath X ω) s
+      Summable (fun s => ‖ddFactor (j s) - 1‖) ∧
+      Multipliable (fun s => ddFactor (j s)) ∧
+      signedExponential A X t ω =
+        Real.exp (X t ω - X 0 ω - A t ω / 2) *
+          ∏' s, ddFactor (j s) ∧
+      (signedExponential A X t ω = 0 ↔ ∃ s, j s = -1) := by
+  filter_upwards [hx,hh] with ω h₀ hs
+  intro t
+  let j := fun s : Ioc (0:ℝ) (t:ℝ) => pathDelta (realPath X ω) s
+  have hj : Summable (fun s => j s ^ 2) := by
+    rcases eq_or_lt_of_le t.property with ht|ht
+    · let : IsEmpty (Ioc (0:ℝ) (t:ℝ)) := ⟨fun s => (s.property.1.trans_le s.property.2).ne ht⟩
+      let : Fintype (Ioc (0:ℝ) (t:ℝ)) := Fintype.ofIsEmpty
+      exact (hasSum_fintype _).summable
+    exact hs _ ht
+  obtain ⟨ha,hb,hc⟩ := ddFactor_signed hj
+  have he : signedExponential A X t ω =
+      Real.exp (X t ω - X 0 ω - A t ω / 2) *
+        ∏' s, ddFactor (j s) := by
+    rw [signedExponential,jumpProduct,product_subtype,h₀,sub_zero,
+      sub_eq_add_neg,Real.exp_add]
+    simp only [factors,j,add_comm (1:ℝ),sub_add_cancel]
+    ring
+  exact ⟨ha,hb,he,by rw [he,mul_eq_zero,or_iff_right (Real.exp_ne_zero _),hc]⟩
+
 namespace GaussianWhite
 
 theorem primitive_density (hp : ξ.Predictable H) (he : LocallyFiniteEnergy H P) :
@@ -120,25 +153,8 @@ theorem PairProcess.formula (hx : W.PairProcess H G X)
       pairExponential G X t ω =
         Real.exp (X t ω - X 0 ω - bracket G G t ω / 2) *
           ∏' s, ddFactor (j s) ∧
-      (pairExponential G X t ω = 0 ↔ ∃ s, j s = -1) := by
-  filter_upwards [hx.zero,hx.squareJumps hr] with ω h₀ hs
-  intro t
-  let j := fun s : Ioc (0:ℝ) (t:ℝ) => pathDelta (realPath X ω) s
-  have hj : Summable (fun s => j s ^ 2) := by
-    rcases eq_or_lt_of_le t.property with ht|ht
-    · let : IsEmpty (Ioc (0:ℝ) (t:ℝ)) := ⟨fun s => (s.property.1.trans_le s.property.2).ne ht⟩
-      let : Fintype (Ioc (0:ℝ) (t:ℝ)) := Fintype.ofIsEmpty
-      exact (hasSum_fintype _).summable
-    exact hs _ ht
-  obtain ⟨ha,hb,hc⟩ := ddFactor_signed hj
-  have he : pairExponential G X t ω =
-      Real.exp (X t ω - X 0 ω - bracket G G t ω / 2) *
-        ∏' s, ddFactor (j s) := by
-    rw [pairExponential,pairMultiplier,jumpProduct,product_subtype,h₀,sub_zero,
-      sub_eq_add_neg,Real.exp_add]
-    simp only [factors,j,add_comm (1:ℝ),sub_add_cancel]
-    ring
-  exact ⟨ha,hb,he,by rw [he,mul_eq_zero,or_iff_right (Real.exp_ne_zero _),hc]⟩
+      (pairExponential G X t ω = 0 ↔ ∃ s, j s = -1) :=
+  signedExponential_formula _ hx.zero (hx.squareJumps hr)
 
 end GaussianWhite
 end LevyIntegration.Noise

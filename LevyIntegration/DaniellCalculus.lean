@@ -1,6 +1,5 @@
 module
 
-public import LevyIntegration.DaniellCalculus.Equation
-public import LevyIntegration.DaniellCalculus.Adapted
+public import LevyIntegration.DaniellCalculus.Solution
 
-/-! # Quadratic variation and Itô calculus for regular space-time Daniell rules -/
+/-! # Quadratic variation, Itô calculus and stochastic exponentials for regular space-time Daniell rules -/

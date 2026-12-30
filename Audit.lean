@@ -340,3 +340,7 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.matrixBracket_adapted
 #print axioms LevyIntegration.Noise.matrixBracket_predictable
 #print axioms LevyIntegration.Exponential.forward_rule
+
+#print axioms LevyIntegration.Noise.SimpleRule.IsProcess.doleansDade_formula
+#print axioms LevyIntegration.Noise.SimpleRule.IsProcess.doleansDade_equation
+#print axioms LevyIntegration.Noise.SimpleRule.Regular.exists_unique_doleansDade
