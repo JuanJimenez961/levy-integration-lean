@@ -446,3 +446,16 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Spatial.Transport.levy_khintchine
 #print axioms LevyIntegration.Spatial.Transport.value_independent
 #print axioms LevyIntegration.Spatial.Transport.countably_additive_ae
+
+#print axioms LevyIntegration.Spatial.Transport.represents_random
+#print axioms LevyIntegration.Spatial.Transport.represents_model
+#print axioms LevyIntegration.Spatial.Transport.approximation
+#print axioms LevyIntegration.Spatial.Transport.variation_bound
+#print axioms LevyIntegration.Spatial.Transport.cap_le
+#print axioms LevyIntegration.Spatial.Transport.mean_iff_cap
+#print axioms LevyIntegration.Spatial.Transport.spatial_extension_iff
+#print axioms LevyIntegration.Spatial.Transport.intrinsic_criterion
+#print axioms LevyIntegration.Spatial.Transport.extension_criterion
+#print axioms LevyIntegration.Spatial.Transport.intrinsic_integrable_iff
+#print axioms LevyIntegration.Spatial.Transport.intrinsic_extension_iff
+#print axioms LevyIntegration.Spatial.Transport.intrinsic_process_iff

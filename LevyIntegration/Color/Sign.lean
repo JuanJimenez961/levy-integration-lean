@@ -95,10 +95,10 @@ theorem qsum_bound (hs : ξ.SimpleField H)
   refine min_le_min le_rfl (Finset.sum_le_sum fun i _ => ?_)
   rw [Real.eNorm_eq_ofReal_abs,← ENNReal.ofReal_pow (abs_nonneg _),sq_abs]
 
-theorem variation_bound (hs : ξ.SimpleField H) (hx : ∀ t, D.value (upTo t H) (X t))
-    (ha : Adapted ξ.F X) (hT : 0 < T) {A : Ω → ℝ → ℝ}
-    (hq : GridVariation P T (realPath X) A) :
-    (∫⁻ ω, min 1 (ENNReal.ofReal (A ω T)) ∂P) ≤ 100 * D.mean H := by
+theorem variation_bound_of_qsum (ha : Adapted ξ.F X) {A : Ω → ℝ → ℝ}
+    (hq : GridVariation P T (realPath X) A) {c : ℝ≥0∞}
+    (h : ∀ n, (∫⁻ ω, min 1 (ENNReal.ofReal (qsum T (realPath X ω) n (n+1))) ∂P) ≤ c) :
+    (∫⁻ ω, min 1 (ENNReal.ofReal (A ω T)) ∂P) ≤ c := by
   have := ξ.isProbability
   obtain ⟨k,_,hk⟩ := hq.exists_seq_tendsto_ae
   let L := fun j ω => min 1 (ENNReal.ofReal (qsum T (realPath X ω) (k j) (k j+1)))
@@ -107,7 +107,7 @@ theorem variation_bound (hs : ξ.SimpleField H) (hx : ∀ t, D.value (upTo t H) 
     exact measurable_const.min ((Finset.measurable_fun_sum _ fun i _ =>
       ((h _).sub (h _)).pow_const (2:ℕ)).ennreal_ofReal)
   refine le_trans (lintegral_mono_ae ?_) ((lintegral_liminf_le (μ := P) (u := atTop) hm).trans
-    (liminf_le_of_frequently_le (Eventually.of_forall fun j => D.qsum_bound hs hx hT (k j)).frequently))
+    (liminf_le_of_frequently_le (Eventually.of_forall fun j => h (k j)).frequently))
   filter_upwards [hk] with ω hω
   have ht := (prefixError_iff (T := T) (k := k) (X := fun _ => realPath X ω) (A := fun _ => A ω)).mp
     hω (fun j => k j + 1) (fun _ => le_rfl)
@@ -115,6 +115,12 @@ theorem variation_bound (hs : ξ.SimpleField H) (hx : ∀ t, D.value (upTo t H) 
   have hl := ht.add_const (A ω T)
   simp only [sub_add_cancel,zero_add] at hl
   exact ((tendsto_const_nhds (x := (1:ℝ≥0∞))).min (ENNReal.tendsto_ofReal hl)).liminf_eq.ge
+
+theorem variation_bound (hs : ξ.SimpleField H) (hx : ∀ t, D.value (upTo t H) (X t))
+    (ha : Adapted ξ.F X) (hT : 0 < T) {A : Ω → ℝ → ℝ}
+    (hq : GridVariation P T (realPath X) A) :
+    (∫⁻ ω, min 1 (ENNReal.ofReal (A ω T)) ∂P) ≤ 100 * D.mean H :=
+  variation_bound_of_qsum ha hq (D.qsum_bound hs hx hT)
 
 end SimpleRule
 

@@ -30,21 +30,35 @@ theorem markVariation_at (ξ : Noise d P) (R : MarkField d Ω) (ω : Ω) (t : �
   simp only [markUpTo,indicator]
   split <;> simp
 
-theorem cap_gaussian (B : ξ.KernelModel) (hw : B.FiniteWindows) (hs : ξ.SimpleField H) :
-    capEnergy (B.σ * H) P ≤ 100 * (B.rule hw).mean H := by
-  have hp := B.diffusion_pred.mul hs.1
-  have ha := (hw.simple hs).locally
-  obtain ⟨X,hx,had,hc⟩ := ha.exists_cadlag hs.1
-  apply capEnergy_le_of_upTo hp
+/-- A bound on capped quadratic variation, uniform over positive horizons. -/
+def VariationBound (B : ξ.KernelModel) (H : Field d Ω) (c : ℝ≥0∞) : Prop :=
+  ∀ t : ℝ≥0, 0 < t →
+    (∫⁻ ω, min 1 (ENNReal.ofReal (B.quadraticVariation H ω t)) ∂P) ≤ 100*c
+
+theorem variation_of_simple (B : ξ.KernelModel) (hw : B.FiniteWindows) (hs : ξ.SimpleField H) :
+    B.VariationBound H ((B.rule hw).mean H) := by
+  obtain ⟨X,hx,had,hc⟩ := (hw.simple hs).locally.exists_cadlag hs.1
   intro t ht
   have hv := hx.gridVariation (hc.mono fun _ h => h.isRightContinuous) (show 0 < (t:ℝ) from ht)
-  refine le_trans (lintegral_mono_ae ?_) ((B.rule hw).variation_bound hs (X := X) hx.value had (show 0 < (t:ℝ) from ht) hv)
-  filter_upwards [ha.energy hs.1 t] with ω h
+  exact (B.rule hw).variation_bound hs hx.value had (show 0 < (t:ℝ) from ht) hv
+
+theorem VariationBound.gaussian {c : ℝ≥0∞} (hv : B.VariationBound H c)
+    (hh : ξ.Predictable H) (ha : B.LocallyAdmissible H) :
+    capEnergy (B.σ * H) P ≤ 100*c := by
+  have hp := B.diffusion_pred.mul hh
+  apply capEnergy_le_of_upTo hp
+  intro t ht
+  refine le_trans (lintegral_mono_ae ?_) (hv t ht)
+  filter_upwards [ha.energy hh t] with ω h
   have he : bracket (B.σ * H) (B.σ * H) t ω = (pathEnergy (upTo t (B.σ * H)) ω).toReal :=
     GaussianWhite.diagonal_covariation (hp.upTo _) ω
   simp only [quadraticVariation,realPath,Pi.add_apply,Real.toNNReal_coe,he]
   exact min_le_min le_rfl ((ENNReal.ofReal_toReal h).ge.trans
     (ENNReal.ofReal_le_ofReal (le_add_of_nonneg_right (integral_nonneg fun _ => sq_nonneg _))))
+
+theorem cap_gaussian (B : ξ.KernelModel) (hw : B.FiniteWindows) (hs : ξ.SimpleField H) :
+    capEnergy (B.σ * H) P ≤ 100 * (B.rule hw).mean H :=
+  (B.variation_of_simple hw hs).gaussian hs.1 (hw.simple hs).locally
 
 theorem markCap_le_of_upTo (hr : ξ.RealPredictable R) {C : ℝ≥0∞}
     (h : ∀ t : ℝ≥0, 0 < t → ξ.markCap cutSquare (markUpTo t R) ≤ C) :
@@ -73,23 +87,24 @@ theorem markCap_le_of_upTo (hr : ξ.RealPredictable R) {C : ℝ≥0∞}
     simp [U,markUpTo,ha,le_trans hn (le_add_of_nonneg_right zero_le_one)]
   exact (min_le_min le_rfl he).trans_eq (inf_liminf (1:ℝ≥0∞))
 
-theorem cap_jump (B : ξ.KernelModel) (hw : B.FiniteWindows) (hs : ξ.SimpleField H) :
-    ξ.markCap cutSquare (scaleMark H B.K) ≤ 800 * (B.rule hw).mean H := by
-  have ha := (hw.simple hs).locally
-  obtain ⟨X,hx,had,hc⟩ := ha.exists_cadlag hs.1
-  apply markCap_le_of_upTo (B.mark_pred.scaleMark hs.1)
+theorem VariationBound.jump {c : ℝ≥0∞} (hv : B.VariationBound H c)
+    (hh : ξ.Predictable H) (ha : B.LocallyAdmissible H) :
+    ξ.markCap cutSquare (scaleMark H B.K) ≤ 800*c := by
+  apply markCap_le_of_upTo (B.mark_pred.scaleMark hh)
   intro t ht
-  have hq := hx.gridVariation (hc.mono fun _ h => h.isRightContinuous) (show 0 < (t:ℝ) from ht)
-  have hv := (B.rule hw).variation_bound hs (X := X) hx.value had (show 0 < (t:ℝ) from ht) hq
-  have hg := (B.diffusion_pred.mul hs.1).upTo t
-  have hu := ((B.mark_pred.scaleMark hs.1).markUpTo t).reverse_square (ha.marks hs.1 t)
+  have hg := (B.diffusion_pred.mul hh).upTo t
+  have hu := ((B.mark_pred.scaleMark hh).markUpTo t).reverse_square (ha.marks hh t)
   rw [show (800:ℝ≥0∞) = 8 * 100 by norm_num,mul_assoc]
-  refine hu.trans (mul_le_mul' le_rfl ((lintegral_mono ?_).trans hv))
+  refine hu.trans (mul_le_mul' le_rfl ((lintegral_mono ?_).trans (hv t ht)))
   intro ω
   have he : bracket (B.σ * H) (B.σ * H) t ω = (pathEnergy (upTo t (B.σ * H)) ω).toReal :=
     GaussianWhite.diagonal_covariation hg ω
   simp only [quadraticVariation,realPath,Pi.add_apply,Real.toNNReal_coe,he,markVariation_at]
   exact min_le_min le_rfl (ENNReal.ofReal_le_ofReal (le_add_of_nonneg_left ENNReal.toReal_nonneg))
+
+theorem cap_jump (B : ξ.KernelModel) (hw : B.FiniteWindows) (hs : ξ.SimpleField H) :
+    ξ.markCap cutSquare (scaleMark H B.K) ≤ 800 * (B.rule hw).mean H :=
+  (B.variation_of_simple hw hs).jump hs.1 (hw.simple hs).locally
 
 end KernelModel
 end LevyIntegration.Noise

@@ -72,30 +72,38 @@ theorem driftCap_eq (B : ξ.KernelModel) (hp : ξ.Predictable H) (ha : B.Admissi
   simp only [driftValue,drift_orient,eNorm_integral_nonneg_eq h.abs (fun _ => abs_nonneg _),
     Real.eNorm_eq_ofReal_abs,abs_abs]
 
-theorem cap_drift (B : ξ.KernelModel) (hw : B.FiniteWindows) (hs : ξ.SimpleField H) :
-    B.driftCap H ≤ (B.rule hw).mean H + jumpBound (800 * (B.rule hw).mean H) +
-      energyBound (100 * (B.rule hw).mean H) := by
-  have hu := B.orient_simple hs
-  obtain ⟨I,hi⟩ := B.exists_integral hu.1 (hw.simple hu)
+theorem VariationBound.drift {c : ℝ≥0∞} (hv : B.VariationBound (B.orient H) c)
+    (hh : ξ.Predictable H) (ha : B.Admissible H) (hp : ξ.Predictable (B.orient H))
+    (hb : ∀ I, B.IsIntegral (B.orient H) I → capNorm P I ≤ c) :
+    B.driftCap H ≤ c + jumpBound (800*c) + energyBound (100*c) := by
+  have ho := ha.mono (G := B.orient H) (fun z => (B.orient_abs H z).le)
+  obtain ⟨I,hi⟩ := B.exists_integral hp ho
   obtain ⟨M,Z,hm,hz,he⟩ := hi.split
-  have hb (z) : |B.orient H z| ≤ |H z| := (B.orient_abs H z).le
-  have hle := (B.rule hw).mean_mono hb
-  have h1 := (B.rule hw).cap_le hu hi hb
-  have h2 := hm.cap_bound.trans (jumpBound_mono
-    ((B.cap_jump hw hu).trans (mul_le_mul' le_rfl hle)))
-  have h3 := hz.mean_bound.trans ((B.W.mean_le_capped_pathEnergy _).trans (energyBound_mono
-    ((B.cap_gaussian hw hu).trans (mul_le_mul' le_rfl hle))))
+  have h1 := hb I hi
+  have h2 := hm.cap_bound.trans (jumpBound_mono (hv.jump hp ho.locally))
+  have h3 := hz.mean_bound.trans ((B.W.mean_le_capped_pathEnergy _).trans
+    (energyBound_mono (hv.gaussian hp ho.locally)))
   have hd := SimpleRule.expected_cap_add (hi.measurable.add hm.measurable.neg) (-Z)
   have hj := SimpleRule.expected_cap_add hi.measurable (-M)
   have hc := hd.trans (add_le_add hj le_rfl)
   simp only [Pi.neg_apply,eNorm_neg] at hc
-  rw [B.driftCap_eq hs.1 (hw.simple hs)]
+  rw [B.driftCap_eq hh ha]
   refine le_trans (lintegral_mono_ae ?_) (hc.trans (add_le_add (add_le_add h1 h2) h3))
   filter_upwards [he] with ω h
   simp only [Pi.add_apply,Pi.neg_apply,h]
   have e : B.driftValue (B.orient H) ω + M ω + Z ω + -M ω + -Z ω =
       B.driftValue (B.orient H) ω := by abel
   rw [e]
+
+theorem cap_drift (B : ξ.KernelModel) (hw : B.FiniteWindows) (hs : ξ.SimpleField H) :
+    B.driftCap H ≤ (B.rule hw).mean H + jumpBound (800 * (B.rule hw).mean H) +
+      energyBound (100 * (B.rule hw).mean H) := by
+  have hu := B.orient_simple hs
+  have hb (z) : |B.orient H z| ≤ |H z| := (B.orient_abs H z).le
+  have hv : B.VariationBound (B.orient H) ((B.rule hw).mean H) :=
+    fun t ht => (B.variation_of_simple hw hu t ht).trans
+      (mul_le_mul' le_rfl ((B.rule hw).mean_mono hb))
+  exact hv.drift hs.1 (hw.simple hs) hu.1 (fun _ hi => (B.rule hw).cap_le hu hi hb)
 
 end KernelModel
 end LevyIntegration.Noise
