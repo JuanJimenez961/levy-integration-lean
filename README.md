@@ -1,12 +1,8 @@
-# Lévy integration in Lean
+# Lévy integration in Lean · v1.1
 
-**Juan J. Jiménez**
-
-[![DOI 10.5281/zenodo.25430055 (v1.0.0)](https://zenodo.org/badge/DOI/10.5281/zenodo.25430055.svg)](https://doi.org/10.5281/zenodo.25430055)
+**Juan J. Jiménez** · [Verified Lean sources (`a456ebd`)](https://github.com/JuanJimenez961/levy-integration-lean/tree/a456ebd6185c6af815bab5330da5945aa80fa14c) · [Changes since v1.0.0](https://github.com/JuanJimenez961/levy-integration-lean/compare/v1.0.0...a456ebd6185c6af815bab5330da5945aa80fa14c)
 
 This Lean 4 library constructs space–time stochastic integrals of real predictable fields. It covers drift, Poisson jumps, Gaussian white noise, spatial convolution and mixed noise. The [spatial Daniell criterion](LevyIntegration/SpatialDaniell/Criterion.lean) gives necessary and sufficient conditions for integrability in terms of the local drift, Gaussian coefficient and Lévy kernel. The sources can be [constructed from the triplet](LevyIntegration/Source/Triplet.lean) or supplied on a filtered probability space.
-
-For locally integrable fields the library constructs càdlàg integral processes. It proves [continuous covariation and the multivariate Itô formula](LevyIntegration/DaniellCalculus/Ito.lean), [existence and uniqueness of the signed Doléans–Dade exponential](LevyIntegration/DaniellCalculus/Solution.lean) and [stochastic Fubini under an admissible envelope](LevyIntegration/KernelFubini/Spatial.lean).
 
 | Start here | What to read |
 | --- | --- |
@@ -16,7 +12,15 @@ For locally integrable fields the library constructs càdlàg integral processes
 | I need the hypotheses of a formula | [Itô, brackets and stochastic exponentials](docs/calculus.md) |
 | I want to check or reuse a proof | [Build and check](#build-and-check) and [declaration index](#complete-declaration-index) |
 
-The DOI and review below refer to **v1.0.0**. The additional source constructions, general integration rules and stochastic calculus on this branch postdate that review.
+## What’s new in v1.1
+
+- **Gaussian noise.** The library constructs the [predictable Itô isometry](LevyIntegration/Gaussian/Isonormal.lean) and proves that [almost surely finite energy](checks/InfiniteExpectedEnergy.lean) is necessary and sufficient for Gaussian Daniell integrability of predictable fields. It distinguishes the two integration domains for [spatially colored noise](#two-domains-for-gaussian-coloring).
+- **Lévy bases.** The [mixed construction](LevyIntegration/Source/Triplet.lean) combines drift, Poisson jumps and Gaussian white noise. The [space–time theory](docs/space-time.md) covers spatial measures, varying triplets, predictable coefficients and [stochastic Fubini under an admissible envelope](LevyIntegration/KernelFubini/Spatial.lean).
+- **Stochastic calculus.** For locally integrable fields of a regular Daniell rule, Lean constructs càdlàg processes and derives continuous covariation and the [multivariate Jacod–Shiryaev Itô formula](LevyIntegration/DaniellCalculus/Ito.lean). It proves the [signed Doléans–Dade equation and uniqueness](LevyIntegration/DaniellCalculus/Solution.lean), including jumps of size $-1$.
+
+**Verification of v1.1.** The [source revision](https://github.com/JuanJimenez961/levy-integration-lean/commit/a456ebd6185c6af815bab5330da5945aa80fa14c) passed a clean local build with Lean 4.36.0. The [axiom audit](Audit.lean) checked 6,167 declarations in 606 modules. Kernel replay and four export checkers covered all library theorems. The six [regression files](checks/) and all five Lean code blocks in the documentation also passed. See [Build and check](#build-and-check) for reproduction instructions and the two compiler-generated exclusions.
+
+The Zenodo DOI, lean-pkg receipt and review by five AI personas below apply to **v1.0.0**.
 
 ## Disclosure
 
@@ -27,6 +31,8 @@ The primary goal of this formalization is to provide a unified, rigorous, and in
 ### Lean 4 Kernel Verification and Blind Multi-Persona Adversarial Review
 
 **Project audit attestation for [v1.0.0](https://github.com/JuanJimenez961/levy-integration-lean/tree/c5bb211fa5742e239eef8abebff72242c91ed643) · 20 December 2026**
+
+[![DOI 10.5281/zenodo.25430055 (v1.0.0)](https://zenodo.org/badge/DOI/10.5281/zenodo.25430055.svg)](https://doi.org/10.5281/zenodo.25430055)
 
 1. **Formal correctness.** The library passed a clean build with Lean 4.36.0. The [release axiom audit](https://github.com/JuanJimenez961/levy-integration-lean/blob/c5bb211fa5742e239eef8abebff72242c91ed643/Audit.lean) checked all 1,253 declarations. Lean’s kernel provides the strongest guarantee in this audit. It verifies that the proofs establish their formal statements under the stated hypotheses. Use that release checkout to reproduce these counts.
 2. **Procedural independence.** Five Astra 6.3 reviewers worked in separate contexts on proof integrity, the Poisson model, the Daniell mean, jump compensation, and finite-variance white and colored noise. They could inspect the Lean sources and selected manuscript passages. They were blind to earlier audit conclusions and each other’s reports. The review packets excluded the author’s discussions.
@@ -584,7 +590,9 @@ The labels above point to the specific results compared with Lean. Where a prepr
 
 ### Citing the formalization
 
-**Juan J. Jiménez.** *Lévy integration in Lean*. Lean 4 software. Version 1.0.0 is archived under DOI [10.5281/zenodo.25430055](https://doi.org/10.5281/zenodo.25430055). Include the release or commit used, as requested in [CITATION.cff](CITATION.cff). Please cite the underlying mathematical sources above for the results you use.
+**Juan J. Jiménez.** *Lévy integration in Lean*, v1.1. Lean 4 software, 2026. [Verified source revision `a456ebd`](https://github.com/JuanJimenez961/levy-integration-lean/tree/a456ebd6185c6af815bab5330da5945aa80fa14c).
+
+For **v1.0.0**, use the Zenodo DOI [10.5281/zenodo.25430055](https://doi.org/10.5281/zenodo.25430055). Include the release or commit you used, as requested in [CITATION.cff](CITATION.cff). Please cite the underlying mathematical sources above for the results you use.
 
 ### Acknowledgments
 
