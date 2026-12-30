@@ -472,3 +472,21 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Spatial.Transport.weighted_integrable_iff
 #print axioms LevyIntegration.Spatial.Transport.weighted_mean
 #print axioms LevyIntegration.Spatial.Transport.associativity
+
+#print axioms LevyIntegration.Spatial.Transport.Represents.locally
+#print axioms LevyIntegration.Spatial.Transport.IsIntegral.add
+#print axioms LevyIntegration.Spatial.Transport.IsIntegral.agree
+#print axioms LevyIntegration.Spatial.Transport.IsIntegral.dominated
+#print axioms LevyIntegration.Spatial.Transport.IsIntegral.tendsto_of_dominated
+#print axioms LevyIntegration.Spatial.Transport.IsIntegral.countably_additive
+#print axioms LevyIntegration.Spatial.Transport.IsProcess.stoppedValue
+#print axioms LevyIntegration.Spatial.Transport.IsProcess.indistinguishable
+#print axioms LevyIntegration.Spatial.Transport.Represents.driftProcess
+#print axioms LevyIntegration.Spatial.Transport.Represents.bracket
+#print axioms LevyIntegration.Spatial.Transport.Represents.density
+#print axioms LevyIntegration.Spatial.Transport.Represents.characteristics
+#print axioms LevyIntegration.Spatial.Transport.Represents.ito_of_fields
+#print axioms LevyIntegration.Spatial.Transport.Represents.exists_unique_doleansDade
+#print axioms LevyIntegration.Spatial.Transport.characteristics
+#print axioms LevyIntegration.Spatial.Transport.ito_of_fields
+#print axioms LevyIntegration.Spatial.Transport.exists_unique_doleansDade

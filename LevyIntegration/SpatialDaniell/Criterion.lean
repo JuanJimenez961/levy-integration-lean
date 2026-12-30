@@ -30,6 +30,26 @@ namespace Transport
 variable {T : Transport d μ} {B : ξ.KernelModel} {C : LocalTriplet α}
     {I J : Ω → ℝ} {X : ℝ≥0 → Ω → ℝ}
 
+theorem Represents.mass (h : T.Represents B C p) (hp : Measurable H) (ω : Ω) :
+    B.mass (T.pull H) ω = ∫⁻ y, C.rate (p (y,ω)) (H (y,ω)) ∂μ := by
+  rw [← T.mass C (predictableSpace_iff.mp h.predictable).1 hp]
+  refine lintegral_congr fun y => ?_
+  by_cases hy : y ∈ T.domain
+  · exact h.rate y hy _ _
+  simp [T.pull_outside H hy]
+
+theorem Represents.admissible (h : T.Represents B C p) (hp : Measurable H) :
+    B.Admissible (T.pull H) ↔
+      ∀ᵐ ω ∂P, (∫⁻ y, C.rate (p (y,ω)) (H (y,ω)) ∂μ) ≠ ∞ := by
+  simp only [KernelModel.Admissible,h.mass hp]
+
+theorem Represents.locally (h : T.Represents B C p) (hp : Measurable H) :
+    B.LocallyAdmissible (T.pull H) ↔
+      ∀ t, ∀ᵐ ω ∂P, (∫⁻ y, C.rate (p (y,ω)) (beforeTime t H (y,ω)) ∂μ) ≠ ∞ := by
+  unfold KernelModel.LocallyAdmissible
+  refine forall_congr' fun t => ?_
+  rw [← pull_beforeTime,h.admissible (beforeTime_measurable hp t)]
+
 variable [SigmaFinite μ]
 
 /-- Both approximation and the supremum defining the mean use only
@@ -39,13 +59,7 @@ theorem intrinsic_criterion (h : T.Represents B C p) (hp : Measurable[predictabl
     T.DaniellIntegrable B H ↔
       ∀ᵐ ω ∂P, (∫⁻ y, C.rate (p (y,ω)) (H (y,ω)) ∂μ) ≠ ∞ := by
   rw [spatial_integrable_iff h hp]
-  have he (ω : Ω) : B.mass (T.pull H) ω = ∫⁻ y, C.rate (p (y,ω)) (H (y,ω)) ∂μ := by
-    rw [← T.mass C (predictableSpace_iff.mp h.predictable).1 (predictableSpace_iff.mp hp).1]
-    refine lintegral_congr fun y => ?_
-    by_cases hy : y ∈ T.domain
-    · exact h.rate y hy _ _
-    simp [T.pull_outside H hy]
-  simp only [KernelModel.Admissible,he]
+  exact h.admissible (predictableSpace_iff.mp hp).1
 
 theorem extension_criterion (h : T.Represents B C p) (hp : Measurable[predictableSpace ξ E] H) :
     (∃ I, T.Extension B H I) ↔ T.DaniellIntegrable B H := by
