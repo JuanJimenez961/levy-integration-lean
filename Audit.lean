@@ -328,3 +328,7 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Ito.MatrixClocks.polarized
 #print axioms LevyIntegration.Noise.SimpleRule.Regular.exists_bracket
 #print axioms LevyIntegration.Noise.SimpleRule.Regular.ito_of_fields
+
+#print axioms LevyIntegration.Noise.SimpleRule.firstExit_stopping
+#print axioms LevyIntegration.Noise.SimpleRule.IsProcess.zero_of_lag_bound
+#print axioms LevyIntegration.Noise.SimpleRule.SolvesExponential.unique

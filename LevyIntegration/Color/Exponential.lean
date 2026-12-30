@@ -1,6 +1,7 @@
 module
 
 public import LevyIntegration.Color.Process
+public import LevyIntegration.DaniellCalculus.Equation
 public import LevyIntegration.StochasticExponential.PairSolution
 
 @[expose] public section
@@ -36,15 +37,6 @@ theorem lag_dominated (hy : ∀ᵐ ω ∂P, IsCadlag (fun t => Y t ω))
     simp only [upTo,indicator,mem_ofPred_eq,h,and_self,ite_true,Pi.mul_apply,abs_mul,lag_eval hω h.1 y.2]
     exact mul_le_mul_of_nonneg_right hl (abs_nonneg _)
   · simp [upTo,indicator,h]
-
-/-- The right-continuous equation driven by a Daniell simple rule. -/
-structure SimpleRule.SolvesExponential (D : ξ.SimpleRule) (H : Field d Ω)
-    (Y : ℝ≥0 → Ω → ℝ) : Prop where
-  equation : D.IsProcess (lag d Y * H) (fun t ω => Y t ω - 1)
-  right : ∀ᵐ ω ∂P, IsRightContinuous (fun t => Y t ω)
-
-theorem SimpleRule.SolvesExponential.initial {D : ξ.SimpleRule} (hy : D.SolvesExponential H Y) :
-    ∀ᵐ ω ∂P, Y 0 ω = 1 := hy.equation.initial.mono fun _ h => sub_eq_zero.mp h
 
 namespace GaussianWhite
 
