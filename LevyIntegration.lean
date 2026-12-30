@@ -7,3 +7,8 @@ public import LevyIntegration.WindowMean
 public import LevyIntegration.Law.Independence
 public import LevyIntegration.Process
 public import LevyIntegration.Variance
+public import LevyIntegration.Ito
+public import LevyIntegration.DoleansDade
+public import LevyIntegration.Gaussian
+public import LevyIntegration.Mixed
+public import LevyIntegration.Quadratic

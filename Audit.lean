@@ -10,12 +10,25 @@ Select declarations by their defining module, including generated helpers.
 open Lean in
 run_cmd do
   let env ← getEnv
+  let mut sources := 1
+  for p in ← (System.FilePath.mk "LevyIntegration").walkDir do
+    unless p.extension == some "lean" do continue
+    let key := (String.intercalate "." (p.withExtension "").components).toName
+    unless (env.getModuleIdx? key).isSome do
+      throwError "Missing root import for {key} from {p}"
+    sources := sources + 1
+  let modules := env.header.moduleNames.filter (fun n => (`LevyIntegration).isPrefixOf n)
+  unless modules.size == sources do
+    throwError "Expected {sources} source modules, found {modules.size} in the import graph"
+  logInfo m!"All {sources} project modules are present in the import graph."
   let mut checked : Nat := 0
   let mut exported : Nat := 0
   for (name, _) in env.constants.toList do
     let some idx := env.getModuleIdxFor? name | continue
     let owner := env.header.moduleNames[idx.toNat]!
     if (`LevyIntegration).isPrefixOf owner then
+      if let some (.axiomInfo _) := env.find? name then
+        throwError "Project axiom {name} in {owner}"
       for ax in (← Lean.collectAxioms name) do
         unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
           throwError "{name} in {owner} depends on {ax}"
@@ -89,3 +102,77 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.White.colored_cadlag
 #print axioms LevyIntegration.Noise.ColoredProcess.stopped_indistinguishable
 #print axioms LevyIntegration.Noise.ColoredProcess.stoppedValue
+
+-- Marked processes and jump calculus
+#print axioms LevyIntegration.Noise.ae_simpleSample
+#print axioms LevyIntegration.Noise.RealPredictable.exists_marked_process
+#print axioms LevyIntegration.Noise.RealPredictable.marked_martingale
+#print axioms LevyIntegration.Noise.RealPredictable.ito_finiteVariation
+#print axioms LevyIntegration.Ito.summable_jumpRemainder
+#print axioms LevyIntegration.Noise.RealPredictable.exists_ito_jumps
+#print axioms LevyIntegration.Noise.ddCorrection_bound
+#print axioms LevyIntegration.Noise.RealPredictable.exists_doleansDade_process
+#print axioms LevyIntegration.Noise.RealPredictable.doleansDade_log_process
+#print axioms LevyIntegration.ddFactor_signed
+#print axioms LevyIntegration.Noise.RealPredictable.exists_signed_product
+#print axioms LevyIntegration.Noise.RealPredictable.ito_L2
+#print axioms LevyIntegration.Noise.RealPredictable.ito_scalar
+#print axioms LevyIntegration.Noise.RealPredictable.ito_C2
+#print axioms LevyIntegration.Noise.IsLocalMarkedIntegral.unique
+
+-- Daniell rules and Gaussian integrators
+#print axioms LevyIntegration.Noise.levyRule_extension
+#print axioms LevyIntegration.Noise.SimpleRule.Extension.unique
+#print axioms LevyIntegration.Noise.noJumps
+#print axioms LevyIntegration.Noise.GaussianWhite.extension_iff
+#print axioms LevyIntegration.Noise.GaussianWhite.Integral.gaussian
+#print axioms LevyIntegration.Noise.GaussianWhite.ColoredIntegral.covariance
+#print axioms LevyIntegration.Noise.GaussianWhite.ColoredIntegral.gaussian
+#print axioms LevyIntegration.Noise.GaussianWhite.test_exists
+#print axioms LevyIntegration.Noise.GaussianWhite.colored_test_exists
+#print axioms LevyIntegration.Noise.GaussianWhite.ColoredIntegral.test_covariance
+#print axioms LevyIntegration.Noise.RealPredictable.ito_exp
+
+-- Stochastic exponential, continuous covariation and Gaussian construction
+#print axioms LevyIntegration.Noise.RealPredictable.doleansDade_equation
+#print axioms LevyIntegration.Noise.SolvesDD.unique
+#print axioms LevyIntegration.Noise.RealPredictable.exists_unique_doleansDade
+#print axioms LevyIntegration.Ito.ContinuousBracket.continuous_entry
+#print axioms LevyIntegration.Ito.HasRawCovariation.ito
+#print axioms LevyIntegration.Ito.CovariationInMeasure.ito_limit
+#print axioms LevyIntegration.Ito.CovariationInMeasure.ito
+#print axioms LevyIntegration.Noise.GaussianConstruction.predictable_density
+#print axioms LevyIntegration.Noise.GaussianData.exists_isometry
+#print axioms LevyIntegration.Noise.Isonormal.toGaussianWhite
+#print axioms LevyIntegration.Noise.Isonormal.integral_deterministic
+#print axioms LevyIntegration.Noise.GaussianWhite.extension_of_finite_pathEnergy
+#print axioms LevyIntegration.Noise.GaussianWhite.LocalIntegral.stabilizes
+#print axioms LevyIntegration.Noise.GaussianWhite.exists_local_colored
+#print axioms LevyIntegration.Noise.MixedBasis.Value.iIndepFun
+#print axioms LevyIntegration.Noise.MixedBasis.Value.countably_additive
+#print axioms LevyIntegration.Noise.MixedBasis.Value.charFun
+#print axioms LevyIntegration.Noise.MixedBasis.exists_extension
+#print axioms LevyIntegration.Ito.rawAlong_of_bracketError
+#print axioms LevyIntegration.Ito.RawCovariationInMeasure.weighted
+#print axioms LevyIntegration.Ito.RawCovariationInMeasure.ito
+#print axioms LevyIntegration.Noise.GaussianWhite.pathEnergy_le_mean
+#print axioms LevyIntegration.Noise.GaussianWhite.mean_le_capped_pathEnergy
+#print axioms LevyIntegration.Noise.GaussianWhite.daniell_integrable_iff
+#print axioms LevyIntegration.Noise.GaussianWhite.daniell_criterion
+#print axioms LevyIntegration.Noise.GaussianWhite.daniell_iff_local
+#print axioms LevyIntegration.Noise.GaussianWhite.colored_daniell_criterion
+#print axioms LevyIntegration.Noise.GaussianWhite.colored_extension_iff_local
+#print axioms LevyIntegration.Noise.GaussianWhite.cell_covariation_L1
+#print axioms LevyIntegration.Noise.GaussianWhite.cell_local_covariation_inMeasure
+#print axioms LevyIntegration.Noise.GaussianWhite.mixed_cell_mean_le
+#print axioms LevyIntegration.Noise.GaussianWhite.pathEnergy_le_of_cells
+#print axioms LevyIntegration.Noise.GaussianWhite.capped_energy_le_mixed
+#print axioms LevyIntegration.Noise.GaussianWhite.mixed_daniell_integrable_iff
+#print axioms LevyIntegration.Noise.MixedBasis.daniell_criterion
+#print axioms LevyIntegration.Noise.Isonormal.toMixedBasis
+#print axioms LevyIntegration.Noise.GaussianWhite.continuous_local_martingale
+#print axioms LevyIntegration.Noise.MixedBasis.process_criterion
+#print axioms LevyIntegration.Noise.MixedBasis.rawCovariation
+#print axioms LevyIntegration.Noise.MixedBasis.ito
+#print axioms LevyIntegration.Noise.GaussianWhite.colored_ito
+#print axioms LevyIntegration.Noise.jump_ito
