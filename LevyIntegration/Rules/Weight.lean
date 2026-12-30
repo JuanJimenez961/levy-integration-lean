@@ -119,5 +119,17 @@ theorem associativity (hg : ξ.Predictable G) :
     (hg.mul hp)
   exact hj.congr ((extension_weighted hd hp hi hg hj).unique hx hg)
 
+theorem scale_test {β : Type*} {G H : β → ℝ} {a : ℝ} (h : ∀ z, |G z| ≤ |(a • H) z|) :
+    a • (a⁻¹ • G) = G ∧ ∀ z, |(a⁻¹ • G) z| ≤ |H z| := by
+  by_cases ha : a = 0
+  · subst a
+    have hG : G = 0 := by
+      funext z
+      simpa using h z
+    simp [hG]
+  refine ⟨smul_inv_smul₀ ha G,fun z => ?_⟩
+  have h' := mul_le_mul_of_nonneg_left (h z) (abs_nonneg a⁻¹)
+  simpa only [Pi.smul_apply,smul_eq_mul,← abs_mul,← mul_assoc,inv_mul_cancel₀ ha,one_mul] using h'
+
 end SimpleRule
 end LevyIntegration.Noise

@@ -2,7 +2,7 @@ module
 
 public import LevyIntegration.Color.Rule
 public import LevyIntegration.Gaussian.EnergyMean
-import LevyIntegration.Rules.Triangle
+import LevyIntegration.Rules.Weight
 
 @[expose] public section
 
@@ -78,25 +78,12 @@ theorem colored_mean_le (W : ξ.GaussianWhite) (a : ℝ) (hk : Measurable κ)
   simp only [Pi.smul_apply,smul_eq_mul,abs_mul]
   exact mul_le_mul_of_nonneg_left (hb z) (abs_nonneg _)
 
-omit [MeasurableSpace Ω] in
-private theorem scale_test (h : ∀ z, |G z| ≤ |(a • H) z|) :
-    a • (a⁻¹ • G) = G ∧ ∀ z, |(a⁻¹ • G) z| ≤ |H z| := by
-  by_cases ha : a = 0
-  · subst a
-    have hG : G = 0 := by
-      funext z
-      simpa using h z
-    simp [hG]
-  refine ⟨smul_inv_smul₀ ha G,fun z => ?_⟩
-  have h' := mul_le_mul_of_nonneg_left (h z) (abs_nonneg a⁻¹)
-  simpa only [Pi.smul_apply,smul_eq_mul,← abs_mul,← mul_assoc,inv_mul_cancel₀ ha,one_mul] using h'
-
 theorem jump_mean_le_colored (W : ξ.GaussianWhite) (a : ℝ) (hk : Measurable κ)
     (hκ : Integrable κ) (H : Field d Ω) :
     ξ.daniellMean (a • H) ≤ (W.coloredRule a hk hκ).mean H + energyBound (testedEnergy ξ κ H) := by
   refine iSup_le fun F => iSup_le fun hs => iSup_le fun hb =>
     iSup_le fun I => iSup_le fun hi => ?_
-  obtain ⟨he,hb'⟩ := scale_test hb
+  obtain ⟨he,hb'⟩ := SimpleRule.scale_test hb
   have hs' := hs.smul a⁻¹
   let G := color κ (a⁻¹ • F)
   obtain ⟨J,hj⟩ := W.exists_local (hs'.1.color hk)

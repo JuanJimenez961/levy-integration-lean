@@ -27,6 +27,13 @@ theorem Predictable.div (hp : ξ.Predictable H) (hg : ξ.Predictable G) :
 theorem Predictable.abs (hp : ξ.Predictable H) : ξ.Predictable (fun z => |H z|) :=
   hp.comp (f := fun x => |x|) continuous_abs.measurable
 
+theorem SimpleField.abs (hs : ξ.SimpleField S) : ξ.SimpleField (fun q => |S q|) := by
+  obtain ⟨hp,hr,A,hm,hf,hz⟩ := hs
+  refine ⟨hp.abs,(hr.image (fun x => |x|)).subset ?_,A,hm,hf,fun q hq => ?_⟩
+  · rintro _ ⟨q,rfl⟩
+    exact ⟨_,mem_range_self q,rfl⟩
+  simp only [hz q hq,abs_zero]
+
 namespace SimpleRule
 
 /-- Clip a field to the interval bounded by the absolute value of a second field. -/

@@ -1,6 +1,7 @@
 import LevyIntegration
 import Lean.Util.CollectAxioms
 import Lean.Elab.Command
+import Lean.Meta.Eqns
 
 /-!
 Use ordinary imports to examine private declarations as well as exported ones.
@@ -21,6 +22,18 @@ run_cmd do
   unless modules.size == sources do
     throwError "Expected {sources} source modules, found {modules.size} in the import graph"
   logInfo m!"All {sources} project modules are present in the import graph."
+  -- Different modules can trigger generation of the same equation
+  -- theorem. Check all remaining names in the original per-module tables.
+  let mut owners : Std.HashMap Name (Name × ConstantInfo) := {}
+  for modName in env.header.moduleNames, md in env.header.moduleData do
+    unless (`LevyIntegration).isPrefixOf modName do continue
+    for ci in md.constants do
+      if let some (prev, original) := owners[ci.name]? then
+        unless ci.isTheorem && original.isTheorem &&
+            (Meta.declFromEqLikeName env ci.name).isSome &&
+            ci.type == original.type && ci.value? true == original.value? true do
+          throwError "Duplicate declaration {ci.name} in {prev} and {modName}"
+      owners := owners.insert ci.name (modName, ci)
   let mut checked : Nat := 0
   let mut exported : Nat := 0
   for (name, ci) in env.constants.toList do
@@ -39,6 +52,8 @@ run_cmd do
       checked := checked + 1
       if (`LevyIntegration).isPrefixOf name then
         exported := exported + 1
+  unless checked == owners.size do
+    throwError "Found {owners.size} distinct project names but audited {checked}"
   if exported == 0 then throwError "no declarations found"
   logInfo m!"Checked {checked} declarations in LevyIntegration, including {exported} under the public namespace."
 
@@ -519,3 +534,14 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Spatial.Transport.Represents.ucp
 #print axioms LevyIntegration.Spatial.Transport.Represents.uniform_approximation
 #print axioms LevyIntegration.Spatial.Transport.IsProcess.uniform_approximation
+
+#print axioms LevyIntegration.Noise.daniell_scaling_iff
+#print axioms LevyIntegration.Noise.SimpleRule.OrderContinuousOnSimple.square_summable
+#print axioms LevyIntegration.Noise.SimpleRule.OrderContinuousOnSimple.scaling_iff
+#print axioms LevyIntegration.Noise.SimpleRule.OrderContinuousOnSimple.bounded_iff
+#print axioms LevyIntegration.Noise.GaussianWhite.tested_scaling_iff
+#print axioms LevyIntegration.Noise.GaussianWhite.signed_energy_criterion
+#print axioms LevyIntegration.Noise.KernelModel.scaling_iff
+
+#print axioms LevyIntegration.Spatial.Transport.scaling_iff
+#print axioms LevyIntegration.Spatial.Transport.intrinsic_scaling_iff

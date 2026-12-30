@@ -146,6 +146,15 @@ theorem canonical_example :
       ¬ ∃ I, ((Source.Gaussian.white 1).coloredRule 0 measurable_κ integrable_κ).Extension 1 I :=
   separates_domains _
 
+theorem unbounded_test_energy (W : ξ.GaussianWhite) : ¬ BoundedTestEnergy ξ κ 1 := by
+  have hp : ξ.Predictable 1 := ⟨measurable_const,measurable_const⟩
+  intro ht
+  apply (separates_domains W).2
+  apply (W.signed_energy_criterion 0 measurable_κ integrable_κ hp).mpr
+  rw [zero_smul]
+  exact ⟨ξ.simpleField_zero.admissible,ht⟩
+
+#print axioms unbounded_test_energy
 #print axioms separates_domains
 #print axioms canonical_example
 

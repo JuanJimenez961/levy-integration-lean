@@ -25,12 +25,6 @@ variable {d : ℕ} {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω}
     {ξ : Noise d P} {H G : Field d Ω} {X Y : ℝ≥0 → Ω → ℝ} {T : ℝ}
 variable {W : ξ.GaussianWhite} {κ : Space d → ℝ} {I J : Ω → ℝ} {a : ℝ}
 
-theorem SimpleField.abs (hs : ξ.SimpleField H) : ξ.SimpleField (fun z => |H z|) := by
-  obtain ⟨hp,hr,D,hd,hf,hz⟩ := hs
-  exact ⟨hp.abs, (hr.image (fun x => |x|)).subset (by
-    rintro _ ⟨z,rfl⟩
-    exact ⟨H z,mem_range_self z,rfl⟩), D,hd,hf,fun z h => by simp only [hz z h,abs_zero]⟩
-
 namespace GaussianWhite
 
 /-- Spatial convolution of the absolute values of the field and kernel. -/
