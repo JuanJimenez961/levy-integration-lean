@@ -180,3 +180,8 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.MixedBasis.ito_of_fields
 #print axioms LevyIntegration.Noise.GaussianWhite.colored_ito_process
 #print axioms LevyIntegration.Noise.exists_jump_ito_process
+#print axioms LevyIntegration.Noise.jumpCompensator_formula
+#print axioms LevyIntegration.Noise.MixedBasis.characteristics
+#print axioms LevyIntegration.Noise.MixedBasis.IsProcess.canonical_decomposition
+#print axioms LevyIntegration.Noise.MixedBasis.IsProcess.local_square
+#print axioms LevyIntegration.Noise.characteristics

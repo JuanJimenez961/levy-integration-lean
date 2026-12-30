@@ -13,3 +13,4 @@ public import LevyIntegration.Gaussian
 public import LevyIntegration.Mixed
 public import LevyIntegration.Quadratic
 public import LevyIntegration.Calculus
+public import LevyIntegration.Characteristics
