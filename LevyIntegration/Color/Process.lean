@@ -1,7 +1,7 @@
 module
 
 public import LevyIntegration.Color.Gluing
-public import LevyIntegration.Rules.Process
+public import LevyIntegration.Regularity.Rules
 
 @[expose] public section
 
@@ -69,22 +69,23 @@ theorem original_adapted (hk : Measurable κ) (hκ : Integrable κ)
   obtain ⟨_,_,hy⟩ := (W.original_process_iff a hk hκ).mp hx
   exact hy.adapted
 
+theorem colored_regular (W : ξ.GaussianWhite) (a : ℝ) (hk : Measurable κ)
+    (hκ : Integrable κ) : (W.coloredRule a hk hκ).Regular :=
+  SimpleRule.regular_of_adapted (W.colored_order_continuous a hk hκ)
+    (W.colored_local a hk hκ) (fun hx => original_adapted hk hκ hx)
+
 theorem original_cadlag (hk : Measurable κ) (hκ : Integrable κ)
     (hx : (W.coloredRule a hk hκ).IsProcess H X)
     (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) :
     ∀ᵐ ω ∂P, IsCadlag (fun t => X t ω) := by
-  obtain ⟨_,_,hy⟩ := (W.original_process_iff a hk hκ).mp hx
-  exact hy.cadlag hr
+  exact hx.cadlag (W.colored_regular a hk hκ) hr
 
 theorem original_stopped (hk : Measurable κ) (hκ : Integrable κ)
     (hx : (W.coloredRule a hk hκ).IsProcess H X)
     (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω))
     {τ : Ω → WithTop ℝ≥0} (hτ : IsStoppingTime ξ.F τ) :
     (W.coloredRule a hk hκ).IsProcess (stopAt τ H) (stoppedProcess X τ) := by
-  obtain ⟨G,hg,hy⟩ := (W.original_process_iff a hk hκ).mp hx
-  apply ((hg.stopAt W hk hκ hτ).process_iff W a hk hκ).mpr
-  rw [← MixedBasis.stopAt_smul]
-  exact hy.stopped hτ hr
+  exact hx.stopped (W.colored_order_continuous a hk hκ) (W.colored_local a hk hκ) hτ hr
 
 theorem pure_original_process_criterion (W : ξ.GaussianWhite) (hk : Measurable κ)
     (hκ : Integrable κ) (hp : ξ.Predictable H) :

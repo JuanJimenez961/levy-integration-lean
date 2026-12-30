@@ -1,7 +1,7 @@
 module
 
 public import LevyIntegration.Pair.Bracket
-public import LevyIntegration.Rules.Triangle
+public import LevyIntegration.Rules.Adapted
 public import LevyIntegration.Gaussian.CellSign
 import all LevyIntegration.Gaussian.CellSign
 import all LevyIntegration.SignMean
@@ -64,12 +64,6 @@ theorem sign_estimate (C : CellPartition U n) (hs : ξ.SimpleField H)
 end SimpleRule
 
 open GaussianWhite
-
-theorem SimpleField.restrict_time (hs : ξ.SimpleField H) (t : ℝ≥0) :
-    ξ.SimpleField (upTo t H) :=
-  hs.cell (D := {y : ST d | 0 < y.1 ∧ y.1 ≤ (t:ℝ)})
-    ((measurableSet_lt measurable_const measurable_fst).inter
-      (measurableSet_le measurable_fst measurable_const))
 
 namespace SimpleRule
 

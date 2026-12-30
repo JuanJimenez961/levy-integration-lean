@@ -303,3 +303,12 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.GaussianWhite.pure_original_process_criterion
 #print axioms LevyIntegration.Noise.GaussianWhite.original_ito_of_fields
 #print axioms LevyIntegration.Noise.GaussianWhite.exists_unique_original_doleansDade
+
+#print axioms LevyIntegration.Noise.SimpleRule.IsProcess.upcrossings
+#print axioms LevyIntegration.Noise.SimpleRule.IsProcess.regularize
+#print axioms LevyIntegration.Noise.SimpleRule.process_criterion
+#print axioms LevyIntegration.Noise.SimpleRule.Regular.weighted
+#print axioms LevyIntegration.Noise.levyRule_regular
+#print axioms LevyIntegration.Noise.GaussianWhite.regular
+#print axioms LevyIntegration.Noise.MixedBasis.regular
+#print axioms LevyIntegration.Noise.GaussianWhite.colored_regular

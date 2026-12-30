@@ -21,4 +21,5 @@ public import LevyIntegration.Estimates
 public import LevyIntegration.Pair
 public import LevyIntegration.Source
 public import LevyIntegration.Rules
+public import LevyIntegration.Regularity
 public import LevyIntegration.Color
