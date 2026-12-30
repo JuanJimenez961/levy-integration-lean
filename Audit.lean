@@ -230,3 +230,8 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.GaussianWhite.IsProcess.maximal_fractional
 #print axioms LevyIntegration.Noise.MixedBasis.IsProcess.maximal_L2
 #print axioms LevyIntegration.Noise.MixedBasis.IsProcess.maximal_fractional
+
+#print axioms LevyIntegration.Noise.MomentAssumptions.martingale
+#print axioms LevyIntegration.Noise.MomentAssumptions.maximal_small
+#print axioms LevyIntegration.Noise.MomentAssumptions.maximal_power
+#print axioms LevyIntegration.Noise.MixedBasis.maximal_power
