@@ -412,3 +412,22 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.IndependentSeries.tendsto_ae
 #print axioms LevyIntegration.LevyKernel.countably_additive_ae
 #print axioms LevyIntegration.Source.Triplet.countably_additive_ae
+
+#print axioms LevyIntegration.Randomization.reference_levy
+#print axioms LevyIntegration.JumpKernel.sum_blocks
+#print axioms LevyIntegration.JumpKernel.sample_measurable
+#print axioms LevyIntegration.JumpKernel.sample_law
+#print axioms LevyIntegration.JumpKernel.sample_integral
+#print axioms LevyIntegration.JumpKernel.sample_lintegral
+
+#print axioms LevyIntegration.LocalTriplet.rate_measurable
+#print axioms LevyIntegration.LocalTriplet.exponent_measurable
+#print axioms LevyIntegration.LocalTriplet.daniell_criterion
+#print axioms LevyIntegration.LocalTriplet.process_criterion
+#print axioms LevyIntegration.LocalTriplet.integrated_charFun_pi
+#print axioms LevyIntegration.LocalTriplet.levy_khintchine
+#print axioms LevyIntegration.LocalTriplet.value_independent
+#print axioms LevyIntegration.LocalTriplet.countably_additive_ae
+#print axioms LevyIntegration.LocalTriplet.predictable_daniell_criterion
+#print axioms LevyIntegration.LocalTriplet.predictable_process_criterion
+#print axioms LevyIntegration.LocalTriplet.predictable_characteristics

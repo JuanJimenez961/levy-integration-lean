@@ -1,0 +1,73 @@
+module
+
+public import LevyIntegration.Randomization.Reference
+public import Mathlib.MeasureTheory.Function.Floor
+
+@[expose] public section
+
+/-! # Split a pointwise finite kernel into unit blocks -/
+
+open MeasureTheory Set Filter Function ProbabilityTheory
+open scoped Topology NNReal ENNReal
+noncomputable section
+namespace LevyIntegration
+open Noise
+
+variable {α : Type*} [MeasurableSpace α] {s : Set ℝ}
+
+namespace Randomization
+
+variable (κ : Kernel α ℝ)
+
+/-- The number of blocks can vary measurably with the parameter.
+One extra block avoids division by zero even for the zero measure. -/
+def count (x : α) : ℕ := ⌈(κ x univ).toReal⌉₊ + 1
+
+theorem count_measurable : Measurable (count κ) :=
+  (κ.measurable_coe MeasurableSet.univ).ennreal_toReal.nat_ceil.add measurable_const
+
+theorem count_bound (x : α) (h : κ x univ ≠ ∞) : κ x univ ≤ (count κ x : ℝ≥0∞) := by
+  have ht := ENNReal.ofReal_le_ofReal (Nat.le_ceil (κ x univ).toReal)
+  rw [ENNReal.ofReal_toReal h,ENNReal.ofReal_natCast] at ht
+  simpa [count] using ht.trans (le_self_add (b := (1:ℝ≥0∞)))
+
+def weight (j : ℕ) (x : α) : ℝ≥0∞ :=
+  if j < count κ x then (count κ x : ℝ≥0∞)⁻¹ else 0
+
+theorem weight_measurable (j : ℕ) : Measurable (weight κ j) :=
+  (Measurable.of_discrete (f := fun n : ℕ => if j < n then (n : ℝ≥0∞)⁻¹ else 0)).comp
+    (count_measurable κ)
+
+def block (j : ℕ) : Kernel α ℝ where
+  toFun x := weight κ j x • κ x + (1 - weight κ j x * κ x univ) • Measure.dirac 0
+  measurable' := by
+    refine Measure.measurable_of_measurable_coe _ fun s hs => ?_
+    simp only [add_apply,smul_apply,smul_eq_mul]
+    exact ((weight_measurable κ j).mul (κ.measurable_coe hs)).add
+      ((measurable_const.sub ((weight_measurable κ j).mul
+        (κ.measurable_coe MeasurableSet.univ))).mul measurable_const)
+
+theorem block_markov (hf : ∀ x, κ x univ ≠ ∞) (j : ℕ) : IsMarkovKernel (block κ j) := by
+  refine ⟨fun x => ⟨?_⟩⟩
+  change (weight κ j x • κ x + (1 - weight κ j x * κ x univ) • Measure.dirac (0:ℝ)) univ = 1
+  simp only [add_apply,smul_apply,smul_eq_mul,measure_univ,mul_one]
+  apply add_tsub_cancel_of_le
+  unfold weight
+  split
+  · exact (mul_le_mul_right (count_bound κ x (hf x)) _).trans (ENNReal.inv_mul_le_one _)
+  simp
+
+theorem block_sum (x : α) (hz : 0 ∉ s) :
+    ∑' j, block κ j x s = κ x s := by
+  have he (j : ℕ) : block κ j x s = weight κ j x * κ x s := by
+    change (weight κ j x • κ x + (1 - weight κ j x * κ x univ) • Measure.dirac (0:ℝ)) s = _
+    simp [Measure.dirac_apply,hz]
+  simp_rw [he]
+  rw [ENNReal.tsum_mul_right,tsum_eq_sum (s := Finset.range (count κ x))
+    (fun j hj => by simp [weight,Finset.mem_range.not.mp hj])]
+  rw [Finset.sum_congr (f := fun j => weight κ j x) rfl (g := fun _ => (count κ x : ℝ≥0∞)⁻¹)
+    (fun _ hi => by simp [weight,Finset.mem_range.mp hi]),Finset.sum_const,Finset.card_range,
+    nsmul_eq_mul,ENNReal.mul_inv_cancel (by simp [count]) (by finiteness),one_mul]
+
+end Randomization
+end LevyIntegration
