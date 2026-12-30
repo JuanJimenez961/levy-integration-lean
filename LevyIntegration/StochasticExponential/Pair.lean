@@ -99,6 +99,23 @@ theorem pair_density (hy : B.SolvesExponential H Y)
     simp only [lag,leftWeight]
     ring
 
+omit m in
+theorem pair_zero {ω : Ω} (hu : IsCadlag (fun t => X t ω))
+    (hv : IsCadlag (fun t => Y t ω)) (H : Field d Ω) {s : ℝ} (hs : 0 < s) (x : Space d) :
+    (0 : Field d Ω) ((s,x),ω) =
+      gradientField (pair X Y) reverseTest (fields H Y) ((s,x),ω) := by
+  have hl : 1 + leftEval (pair X Y true) s.toNNReal ω = leftEval Y s.toNNReal ω := by
+    have hc (i : Bool) : IsCadlag (fun t => pair X Y i t ω) := by
+      cases i
+      · exact hu
+      exact hv.sub continuous_const.isCadlag
+    have he := pair_left X hu hv hs
+    rw [vectorPath_leftLim hc hs] at he
+    rw [leftEval_eq_leftLim (hc true) (Real.toNNReal_pos.mpr hs)]
+    exact he
+  simp only [Pi.zero_apply,gradientField,reverse_derivative,hl,fields,Bool.false_eq_true,
+    ite_false,ite_true,Pi.mul_apply,lag,leftWeight,sub_self,mul_zero]
+
 theorem zero_gradient (hy : B.SolvesExponential H Y) (hx : B.IsProcess H X)
     (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) :
     B.IsProcess (gradientField (pair X Y) reverseTest (fields H Y)) (fun _ _ => 0) := by
@@ -113,17 +130,7 @@ theorem zero_gradient (hy : B.SolvesExponential H Y) (hx : B.IsProcess H X)
     (fun i => (hp i).adapted) (reverseTest_smooth.of_le (by norm_num))) ha
   filter_upwards [hx.cadlag hr,hy.cadlag] with ω hu hv
   intro s hs x
-  have hl : 1 + leftEval (pair X Y true) s.toNNReal ω = leftEval Y s.toNNReal ω := by
-    have hc (i : Bool) : IsCadlag (fun t => pair X Y i t ω) := by
-      cases i
-      · exact hu
-      exact hv.sub continuous_const.isCadlag
-    have he := pair_left X hu hv hs
-    rw [vectorPath_leftLim hc hs] at he
-    rw [leftEval_eq_leftLim (hc true) (Real.toNNReal_pos.mpr hs)]
-    exact he
-  simp only [Pi.zero_apply,gradientField,reverse_derivative,hl,fields,Bool.false_eq_true,
-    ite_false,ite_true,Pi.mul_apply,lag,leftWeight,sub_self,mul_zero]
+  exact pair_zero hu hv H hs x
 
 end SolvesExponential
 end MixedBasis

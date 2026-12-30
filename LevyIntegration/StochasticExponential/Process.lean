@@ -22,15 +22,39 @@ theorem upTo_initial (H : Field d Ω) : upTo 0 H = 0 := by
   funext z
   simp [upTo,indicator,show ¬(0 < z.1.1 ∧ z.1.1 ≤ 0) from fun h => h.1.not_ge h.2]
 
+namespace GaussianWhite
+
+theorem primitive_density (hp : ξ.Predictable H) (he : LocallyFiniteEnergy H P) :
+    ∀ᵐ ω ∂P, LocalDensity (fun s => density H H ω s / 2) ∧
+      ∀ t : ℝ, primitive (fun s => density H H ω s / 2) t =
+        realPath (bracket H H) ω t / 2 := by
+  filter_upwards [ae_all_iff.mpr fun n : ℕ =>
+    bracket_density hp hp he he (show (0:ℝ) ≤ n by positivity)] with ω hω
+  constructor
+  · intro T _
+    obtain ⟨n,hn⟩ := exists_nat_gt T
+    exact ((hω n).1.mono_set (Ioc_subset_Icc_self.trans (Icc_subset_Icc le_rfl hn.le))).div_const 2
+  intro t
+  obtain ⟨n,hn⟩ := exists_nat_gt t
+  have ht : (t.toNNReal:ℝ) ∈ Icc 0 (n:ℝ) := by
+    rw [Real.toNNReal,NNReal.coe_mk]
+    exact ⟨le_max_right _ _,max_le hn.le (Nat.cast_nonneg _)⟩
+  have h := (hω n).2 _ ht
+  simp only [realPath,Real.toNNReal_coe] at h
+  rw [primitive,realPath,h]
+  simp only [integral_div]
+  rcases le_total 0 t with ht|ht
+  · rw [Real.coe_toNNReal _ ht]
+  simp [Real.toNNReal_of_nonpos ht,Ioc_eq_empty_of_le ht]
+
+end GaussianWhite
+
 namespace MixedBasis
 open GaussianWhite
 
 variable {B : ξ.MixedBasis}
 
-theorem IsProcess.initial (hx : B.IsProcess H X) : ∀ᵐ ω ∂P, X 0 ω = 0 := by
-  have h₀ := hx.value 0
-  rw [upTo_initial] at h₀
-  exact h₀.unique B.integral_zero
+theorem IsProcess.initial (hx : B.IsProcess H X) : ∀ᵐ ω ∂P, X 0 ω = 0 := hx.zero
 
 def halfDensity (B : ξ.MixedBasis) (H : Field d Ω) (ω : Ω) (s : ℝ) :=
   density (B.σ • H) (B.σ • H) ω s / 2
@@ -49,26 +73,7 @@ theorem IsProcess.density (hx : B.IsProcess H X) :
     ∀ᵐ ω ∂P, LocalDensity (B.halfDensity H ω) ∧
       ∀ t : ℝ, primitive (B.halfDensity H ω) t =
         realPath (bracket (B.σ • H) (B.σ • H)) ω t / 2 := by
-  have hp := hx.predictable.smul B.σ
-  have he := ((B.locally_iff hx.predictable).mp hx.locally).2
-  filter_upwards [ae_all_iff.mpr fun n : ℕ =>
-    bracket_density hp hp he he (show (0:ℝ) ≤ n by positivity)] with ω hω
-  constructor
-  · intro T _
-    obtain ⟨n,hn⟩ := exists_nat_gt T
-    exact ((hω n).1.mono_set (Ioc_subset_Icc_self.trans (Icc_subset_Icc le_rfl hn.le))).div_const 2
-  intro t
-  obtain ⟨n,hn⟩ := exists_nat_gt t
-  have ht : (t.toNNReal:ℝ) ∈ Icc 0 (n:ℝ) := by
-    rw [Real.toNNReal,NNReal.coe_mk]
-    exact ⟨le_max_right _ _,max_le hn.le (Nat.cast_nonneg _)⟩
-  have h := (hω n).2 _ ht
-  simp only [realPath,Real.toNNReal_coe] at h
-  rw [primitive,realPath,h]
-  simp only [halfDensity,integral_div]
-  rcases le_total 0 t with ht|ht
-  · rw [Real.coe_toNNReal _ ht]
-  simp [Real.toNNReal_of_nonpos ht,Ioc_eq_empty_of_le ht]
+  exact primitive_density (hx.predictable.smul B.σ) (((B.locally_iff hx.predictable).mp hx.locally).2)
 
 theorem IsProcess.multiplier_adapted (hx : B.IsProcess H X)
     (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) :

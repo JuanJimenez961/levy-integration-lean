@@ -95,17 +95,12 @@ theorem jumpProduct_adapted (ha : Adapted ξ.F X)
     filter_upwards [hc] with ω hω using cutFactor_limit (realPath_cadlag hω) ht j
   filter_upwards [hs] with ω hω using uncut_limit hω ht
 
-namespace MixedBasis
-open GaussianWhite
-
-variable {B : ξ.MixedBasis}
-
-theorem IsProcess.squareJumps (hx : B.IsProcess H X)
-    (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) :
+theorem squareJumps_of_slices (hp : ξ.Predictable H) (hl : ξ.LocallyAdmissible H)
+    (hj : ∀ᵐ ω ∂P, ∀ t : ℝ≥0, 0 < t → Tendsto (fun s => X s ω) (𝓝[<] t)
+      (𝓝 (X t ω - sliceValue (ξ.N ω) (jump H ω) t))) :
     ∀ᵐ ω ∂P, SquareJumps (realPath X ω) := by
-  have hl := ((B.locally_iff hx.predictable).mp hx.locally).1
-  filter_upwards [hx.jumps hr,ae_all_iff.mpr fun n : ℕ =>
-    jumpSquare_hasSum hx.predictable hl (show (0:ℝ) < n+1 by positivity)] with ω hj hw
+  filter_upwards [hj,ae_all_iff.mpr fun n : ℕ =>
+    jumpSquare_hasSum hp hl (show (0:ℝ) < n+1 by positivity)] with ω hj hw
   intro t ht
   obtain ⟨n,hn⟩ := exists_nat_gt t
   have hn' : t ≤ (n:ℝ)+1 := by linarith
@@ -119,6 +114,16 @@ theorem IsProcess.squareJumps (hx : B.IsProcess H X)
   rw [Real.coe_toNNReal _ s.property.1.le] at h
   have he : leftLim (realPath X ω) s = _ := leftLim_eq_of_tendsto h
   simp only [comp_apply,j,indicator_of_mem s.property,pathDelta,he,realPath,sub_sub_cancel]
+
+namespace MixedBasis
+open GaussianWhite
+
+variable {B : ξ.MixedBasis}
+
+theorem IsProcess.squareJumps (hx : B.IsProcess H X)
+    (hr : ∀ᵐ ω ∂P, IsRightContinuous (fun t => X t ω)) :
+    ∀ᵐ ω ∂P, SquareJumps (realPath X ω) :=
+  squareJumps_of_slices hx.predictable ((B.locally_iff hx.predictable).mp hx.locally).1 (hx.jumps hr)
 
 end MixedBasis
 end LevyIntegration.Noise

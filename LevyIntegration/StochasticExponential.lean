@@ -1,3 +1,5 @@
 module
 
 public import LevyIntegration.StochasticExponential.Solution
+public import LevyIntegration.StochasticExponential.JumpSolution
+public import LevyIntegration.StochasticExponential.Colored

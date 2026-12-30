@@ -39,17 +39,14 @@ theorem upTo_congr_path (he : ∀ᵐ ω ∂P, ∀ s : ℝ, 0 < s → ∀ x,
   · next h => exact hz s h.1 x
   rfl
 
-namespace MixedBasis
-open GaussianWhite
-
-variable {B : ξ.MixedBasis}
-
-theorem IsProcess.weight (hx : B.IsProcess H X) (ha : Adapted ξ.F Y)
+theorem IntegralLaws.scalar_sums {R : Field d Ω → (Ω → ℝ) → Prop}
+    (L : ξ.IntegralLaws R) (hp : ξ.Predictable H) (hv : ∀ t, R (upTo t H) (X t))
+    (ha : Adapted ξ.F Y)
     (hc : ∀ᵐ ω ∂P, IsCadlag (fun t => Y t ω)) (hT : 0 < T) :
-    ∃ I, B.IsIntegral (upTo T.toNNReal (lag d Y * H)) I ∧
+    ∃ I, R (upTo T.toNNReal (lag d Y * H)) I ∧
       TendstoInMeasure P (fun n ω => cells T (fun l r =>
         realPath Y ω l * (realPath X ω r - realPath X ω l)) n) atTop I := by
-  obtain ⟨I,hi,ht⟩ := B.laws.firstOrder hx.predictable hx.value
+  obtain ⟨I,hi,ht⟩ := L.firstOrder hp hv
     (V := fun _ : Unit => Y) (fun _ => ha)
     (hc.mono fun _ h _ => h) (continuous_apply ()) hT
   refine ⟨I,hi,?_⟩
@@ -61,6 +58,33 @@ theorem IsProcess.weight (hx : B.IsProcess H X) (ha : Adapted ξ.F Y)
     rfl
   rw [he] at ht
   exact ht
+
+omit m in
+theorem lag_exp {K : ℝ≥0 → Ω → ℝ} {ω : Ω} (hk : IsCadlag (fun t => K t ω))
+    (hu : IsCadlag (fun t => X t ω)) (H : Field d Ω) {s : ℝ} (hs : 0 < s) (x : Space d) :
+    (lag d K * gradientField (fun _ : Unit => X) direct (fun _ => H)) ((s,x),ω) =
+      (lag d (fun t ω => K t ω * Real.exp (X t ω)) * H) ((s,x),ω) := by
+  have hv : IsCadlag (fun t => K t ω * Real.exp (X t ω)) :=
+    hk.mul (hu.continuous_comp Real.continuous_exp)
+  have hl : leftLim (realPath (fun t ω => K t ω * Real.exp (X t ω)) ω) s =
+      leftLim (realPath K ω) s * Real.exp (leftLim (realPath X ω) s) :=
+    leftLim_eq_of_tendsto (((realPath_cadlag hk).tendsto_nhdsLT_leftLim s).mul
+      ((Real.continuous_exp.tendsto _).comp ((realPath_cadlag hu).tendsto_nhdsLT_leftLim s)))
+  simp only [Pi.mul_apply,lag_eval hk hs,lag_eval (Y := fun t ω => K t ω * Real.exp (X t ω)) hv hs,hl,gradientField,
+    direct_derivative,leftEval_eq_leftLim hu (Real.toNNReal_pos.mpr hs),realPath_left hu hs,
+    mul_assoc]
+
+namespace MixedBasis
+open GaussianWhite
+
+variable {B : ξ.MixedBasis}
+
+theorem IsProcess.weight (hx : B.IsProcess H X) (ha : Adapted ξ.F Y)
+    (hc : ∀ᵐ ω ∂P, IsCadlag (fun t => Y t ω)) (hT : 0 < T) :
+    ∃ I, B.IsIntegral (upTo T.toNNReal (lag d Y * H)) I ∧
+      TendstoInMeasure P (fun n ω => cells T (fun l r =>
+        realPath Y ω l * (realPath X ω r - realPath X ω l)) n) atTop I :=
+  B.laws.scalar_sums hx.predictable hx.value ha hc hT
 
 theorem IsProcess.integral_of_sums (hx : B.IsProcess H X) (ha : Adapted ξ.F Y)
     (hc : ∀ᵐ ω ∂P, IsCadlag (fun t => Y t ω)) (hT : 0 < T) {Z : Ω → ℝ}

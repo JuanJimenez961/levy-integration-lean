@@ -102,15 +102,8 @@ theorem IsProcess.doleansDade_equation (hx : B.IsProcess H X)
   obtain ⟨R,hR,hj⟩ := exp_driver hx hr
   refine ⟨(exp_sums hx hr hR hj).congr_field ((lag_predictable ha).mul hx.predictable)
     (hx.weight_local ha hy) ?_,hy.mono fun _ h => h.isRightContinuous⟩
-  filter_upwards [hx.multiplier_cadlag hr,hx.cadlag hr,hy] with ω hk hu hv
-  intro s hs x
-  have hl : leftLim (realPath (B.stochasticExponential H X) ω) s =
-      leftLim (realPath (B.multiplier H X) ω) s * Real.exp (leftLim (realPath X ω) s) :=
-    leftLim_eq_of_tendsto (((realPath_cadlag hk).tendsto_nhdsLT_leftLim s).mul
-      ((Real.continuous_exp.tendsto _).comp ((realPath_cadlag hu).tendsto_nhdsLT_leftLim s)))
-  simp only [Pi.mul_apply,lag_eval hk hs,lag_eval hv hs,hl,expField,gradientField,
-    direct_derivative,leftEval_eq_leftLim hu (Real.toNNReal_pos.mpr hs),realPath_left hu hs,
-    mul_assoc]
+  filter_upwards [hx.multiplier_cadlag hr,hx.cadlag hr] with ω hk hu
+  exact fun _ hs x => lag_exp hk hu H hs x
 
 end MixedBasis
 end LevyIntegration.Noise
