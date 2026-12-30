@@ -223,3 +223,10 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.MixedBasis.IsProcess.product_martingale
 #print axioms LevyIntegration.Noise.MixedBasis.IsProcess.product_local_martingale
 #print axioms LevyIntegration.Noise.MixedBasis.local_martingale_of_energy
+
+#print axioms LevyIntegration.MaximalInequality.doob
+#print axioms LevyIntegration.MaximalInequality.fractional_bound
+#print axioms LevyIntegration.Noise.StoppedMoment.maximal
+#print axioms LevyIntegration.Noise.GaussianWhite.IsProcess.maximal_fractional
+#print axioms LevyIntegration.Noise.MixedBasis.IsProcess.maximal_L2
+#print axioms LevyIntegration.Noise.MixedBasis.IsProcess.maximal_fractional
