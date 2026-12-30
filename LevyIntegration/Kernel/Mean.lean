@@ -1,7 +1,7 @@
 module
 
 public import LevyIntegration.Kernel.Laws
-import all LevyIntegration.Rules.Weight
+import LevyIntegration.Rules.Weight
 
 @[expose] public section
 

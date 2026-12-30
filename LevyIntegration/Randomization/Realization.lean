@@ -1,6 +1,6 @@
 module
 
-public import LevyIntegration.Randomization.Layers
+public import LevyIntegration.Randomization.Image
 
 @[expose] public section
 
@@ -67,21 +67,15 @@ theorem sample_law (x : α) :
 
 theorem sample_lintegral (x : α) {f : ℝ → ℝ≥0∞} (hf : Measurable f) (h0 : f 0 = 0) :
     (∫⁻ z, f (J.sample x z) ∂reference) = ∫⁻ z, f z ∂J.measure x := by
-  rw [← lintegral_map hf (J.sample_measurable_at x),← J.sample_law x,
-    ← lintegral_indicator (measurableSet_singleton _).compl]
-  have he : ({0} : Set ℝ)ᶜ.indicator f = f := by
-    apply indicator_eq_self.mpr
-    rintro z hz (h : z = 0)
-    exact hz (h ▸ h0)
-  rw [he]
+  rw [← J.sample_law x]
+  exact lintegral_image (J.sample_measurable_at x) hf h0
 
 theorem sample_integral (x : α) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
     {f : ℝ → E} (hf : Measurable f) (h0 : f 0 = 0) :
     (∫ z, f (J.sample x z) ∂reference) = ∫ z, f z ∂J.measure x := by
-  rw [← integral_map (J.sample_measurable_at x).aemeasurable hf.aestronglyMeasurable,
-    ← J.sample_law x,setIntegral_eq_integral_of_forall_compl_eq_zero]
-  simpa using h0
+  rw [← J.sample_law x]
+  exact integral_image (J.sample_measurable_at x) hf h0
 
 theorem sample_levy (x : α) :
     (∫⁻ z, cutSquare (J.sample x z) ∂reference) ≠ ∞ := by

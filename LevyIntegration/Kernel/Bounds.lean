@@ -89,18 +89,22 @@ theorem correction_integrable (B : ξ.KernelModel) (q : ST d × Ω) (x : ℝ) :
     Integrable (fun z => χ (x * B.K q.2 (q.1,z)) - x * χ (B.K q.2 (q.1,z))) ξ.ν :=
   correction_integrable_of_levy (B.kernel_meas q) (B.levy q) x
 
+theorem correction_chain {ν : Measure ℝ} {f : ℝ → ℝ} (hm : Measurable f)
+    (hf : (∫⁻ z, cutSquare (f z) ∂ν) ≠ ∞) (c x : ℝ) :
+    (∫ z, χ (c * (x * f z)) - c * χ (x * f z) ∂ν) =
+      (∫ z, χ (c*x * f z) - c*x * χ (f z) ∂ν) -
+      c * (∫ z, χ (x * f z) - x * χ (f z) ∂ν) := by
+  rw [← integral_const_mul, ← integral_sub (correction_integrable_of_levy hm hf (c*x))
+    ((correction_integrable_of_levy hm hf x).const_mul c)]
+  apply integral_congr_ae
+  filter_upwards with z
+  rw [mul_assoc c x]
+  ring
+
 theorem driftAt_scale (B : ξ.KernelModel) (q : ST d × Ω) (c x : ℝ) :
     B.driftAt q (c*x) = c * B.driftAt q x +
       ∫ z, χ (c * (x * B.K q.2 (q.1,z))) - c * χ (x * B.K q.2 (q.1,z)) ∂ξ.ν := by
-  have he : (∫ z, χ (c * (x * B.K q.2 (q.1,z))) - c * χ (x * B.K q.2 (q.1,z)) ∂ξ.ν) =
-      (∫ z, χ (c*x * B.K q.2 (q.1,z)) - c*x * χ (B.K q.2 (q.1,z)) ∂ξ.ν) -
-      c * (∫ z, χ (x * B.K q.2 (q.1,z)) - x * χ (B.K q.2 (q.1,z)) ∂ξ.ν) := by
-    rw [← integral_const_mul, ← integral_sub (B.correction_integrable q (c*x))
-      ((B.correction_integrable q x).const_mul c)]
-    apply integral_congr_ae
-    filter_upwards with z
-    rw [mul_assoc c x]
-    ring
+  have he := correction_chain (B.kernel_meas q) (B.levy q) c x
   unfold driftAt
   rw [he]
   ring

@@ -75,17 +75,26 @@ structure Represents (T : Transport d μ) (B : ξ.KernelModel) (C : LocalTriplet
     (p : (ℝ × E) × Ω → α) : Prop where
   predictable : Measurable[predictableSpace ξ E] p
   rate : ∀ y ∈ T.domain, ∀ ω h, B.rate (y,ω) h = C.rate (p (T.point y,ω)) h
+  diffusion : ∀ y ∈ T.domain, ∀ ω, B.σ (y,ω) = C.σ (p (T.point y,ω))
+  marks : ∀ y ∈ T.domain, ∀ ω (f : ℝ → ℝ≥0∞), Measurable f → f 0 = 0 →
+    (∫⁻ z, f (B.K ω (y,z)) ∂ξ.ν) = ∫⁻ z, f z ∂C.jumps.measure (p (T.point y,ω))
   drift : ∀ y ∈ T.domain, ∀ ω h, B.driftAt (y,ω) h = C.corrected (p (T.point y,ω)) h
 
 theorem represents_random (T : Transport d μ) (C : LocalTriplet α)
     (W : ξ.GaussianWhite) (hν : ξ.ν = reference) (hp : Measurable[predictableSpace ξ E] p) :
-    T.Represents (T.randomModel C W hν hp) C p :=
-  ⟨hp,fun y _ ω => C.predictable_rate W hν (T.parameter_predictable hp) (y,ω),
-    fun y _ ω => C.predictable_corrected W hν (T.parameter_predictable hp) (y,ω)⟩
+    T.Represents (T.randomModel C W hν hp) C p := by
+  refine ⟨hp,fun y _ ω => C.predictable_rate W hν (T.parameter_predictable hp) (y,ω),
+    fun _ _ _ => rfl,?_,fun y _ ω => C.predictable_corrected W hν
+      (T.parameter_predictable hp) (y,ω)⟩
+  intro y _ ω f hf h0
+  rw [hν]
+  exact C.jumps.sample_lintegral (p (T.point y,ω)) hf h0
 
 theorem represents_model (T : Transport d μ) (C : LocalTriplet (ℝ × E)) :
     T.Represents (T.model C) C Prod.fst :=
   ⟨point_predictable _,fun y _ ω => (T.triplet C).model_rate y ω,
+    fun _ _ _ => rfl,
+    fun y _ _ _ hf h0 => (T.triplet C).jumps.sample_lintegral y hf h0,
     fun y _ _ => (T.triplet C).kernel_corrected y⟩
 
 end Transport

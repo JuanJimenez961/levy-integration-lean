@@ -47,17 +47,24 @@ theorem coord_preserving : MeasurePreserving coord :=
   (volume_preserving_funUnique (Fin 1) ℝ).comp
     (EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp _)
 
+/-- The stronger pointwise transport of a time-dependent family.
+This identifies the spatial integral in the continuous covariance density. -/
+def Fiberwise (κ : Kernel ℝ E) : Prop :=
+  ∀ t, MeasurePreserving (fun x => T.loc (t,x))
+    (volume.restrict (Prod.mk t ⁻¹' T.domain)) (κ t)
+
 variable [Nonempty E] [StandardBorelSpace E]
 
-theorem exists_kernel (κ : Kernel ℝ E) [IsSFiniteKernel κ] :
-    Nonempty (Transport 1 (volume.restrict (Ioi 0) ⊗ₘ κ)) := by
+theorem exists_fiberwise (κ : Kernel ℝ E) [IsSFiniteKernel κ] :
+    ∃ T : Transport 1 (volume.restrict (Ioi 0) ⊗ₘ κ), T.Fiberwise κ := by
   obtain ⟨A,g,ha,hg,ht⟩ := sample_space κ
   let U := fun y : ST 1 => (y.1,coord y.2)
   have hu : Measurable U :=
     measurable_fst.prodMk (coord_preserving.measurable.comp measurable_snd)
   let G := fun y : ST 1 => (y.1,g (U y))
   have hm : Measurable G := measurable_fst.prodMk (hg.comp hu)
-  refine ⟨⟨U ⁻¹' A,hu ha,g ∘ U,hm,Measure.ext fun s hs => ?_⟩⟩
+  refine ⟨⟨U ⁻¹' A,hu ha,g ∘ U,hm,Measure.ext fun s hs => ?_⟩,
+    fun t => (ht t).comp (coord_preserving.restrict_preimage (measurable_prodMk_left (x := t) ha))⟩
   change ((base 1).restrict (U ⁻¹' A)).map G s = _
   rw [Measure.map_apply hm hs,Measure.restrict_apply (hm hs),base,
     Measure.prod_apply ((hm hs).inter (hu ha)),Measure.compProd_apply hs]
@@ -68,16 +75,32 @@ theorem exists_kernel (κ : Kernel ℝ E) [IsSFiniteKernel κ] :
   rw [Measure.restrict_apply' (coord_preserving.measurable (measurable_prodMk_left ha))] at he
   exact he
 
+theorem exists_kernel (κ : Kernel ℝ E) [IsSFiniteKernel κ] :
+    Nonempty (Transport 1 (volume.restrict (Ioi 0) ⊗ₘ κ)) :=
+  ⟨(exists_fiberwise κ).choose⟩
+
 /-- A fixed construction for positive Lebesgue time and a measurable
 family of spatial measures. -/
 def ofKernel (κ : Kernel ℝ E) [IsSFiniteKernel κ] :
     Transport 1 (volume.restrict (Ioi 0) ⊗ₘ κ) :=
-  Classical.choice (exists_kernel κ)
+  (exists_fiberwise κ).choose
+
+theorem ofKernel_fiberwise (κ : Kernel ℝ E) [IsSFiniteKernel κ] :
+    (ofKernel κ).Fiberwise κ :=
+  (exists_fiberwise κ).choose_spec
+
+theorem exists_measure_fiberwise (ν : Measure E) [SFinite ν] :
+    ∃ T : Transport 1 ((volume.restrict (Ioi 0)).prod ν), T.Fiberwise (Kernel.const ℝ ν) := by
+  rw [← Measure.compProd_const]
+  exact exists_fiberwise (Kernel.const ℝ ν)
 
 def ofMeasure (ν : Measure E) [SFinite ν] :
-    Transport 1 ((volume.restrict (Ioi 0)).prod ν) := by
-  rw [← Measure.compProd_const]
-  exact ofKernel (Kernel.const ℝ ν)
+    Transport 1 ((volume.restrict (Ioi 0)).prod ν) :=
+  (exists_measure_fiberwise ν).choose
+
+theorem ofMeasure_fiberwise (ν : Measure E) [SFinite ν] :
+    (ofMeasure ν).Fiberwise (Kernel.const ℝ ν) :=
+  (exists_measure_fiberwise ν).choose_spec
 
 end Transport
 end Spatial

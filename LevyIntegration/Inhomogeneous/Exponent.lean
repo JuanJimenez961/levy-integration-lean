@@ -27,29 +27,33 @@ def exponent (L : LevyKernel d ν) (y : ST d) (u : ℝ) : ℂ :=
 @[simp] theorem exponent_zero (L : LevyKernel d ν) (y : ST d) : L.exponent y 0 = 0 := by
   simp [exponent,jumpTerm,phase]
 
+theorem jumpTerm_scale {g : ℝ → ℝ} (hm : Measurable g)
+    (hν : (∫⁻ z, cutSquare (g z) ∂ν) ≠ ∞) (h u : ℝ) :
+    (∫ z, jumpTerm (u*h) (g z) ∂ν) =
+      (∫ z, jumpTerm u (h * g z) ∂ν) +
+      ↑((∫ z, χ (h * g z) - h * χ (g z) ∂ν) * u) * Complex.I := by
+  have hj : Integrable (fun z => jumpTerm u (h * g z)) ν :=
+    jumpTerm_integrable (measurable_const.mul hm)
+      (KernelModel.scaled_mark_finite (f := fun z => g z) hν h) u
+  have hc : Integrable (fun z => χ (h * g z) - h * χ (g z)) ν :=
+    KernelModel.correction_integrable_of_levy hm hν h
+  rw [← integral_mul_const,← integral_complex_ofReal,← integral_mul_const]
+  refine Eq.trans ?_ (integral_add hj ((hc.mul_const u).ofReal.mul_const Complex.I))
+  apply integral_congr_ae
+  filter_upwards with z
+  have e : phase (u*h) (g z) = phase u (h * g z) := by
+    unfold phase
+    rw [show g z*(u*h) = h*g z*u by ring]
+  simp only [jumpTerm,e,Complex.ofReal_sub,Complex.ofReal_mul]
+  ring
+
 theorem scaled_exponent (L : LevyKernel d ν)
     (y : ST d) (h u : ℝ) :
     L.exponent y (u*h) = ↑(L.corrected y h * u) * Complex.I +
       (∫ z, jumpTerm u (h * L.K (y,z)) ∂ν) +
       (-(↑((u * (L.σ y * h))^2) : ℂ) / 2) := by
   have hm : Measurable (fun z => L.K (y,z)) := L.mark_meas.comp measurable_prodMk_left
-  have hj : Integrable (fun z => jumpTerm u (h * L.K (y,z))) ν :=
-    jumpTerm_integrable (measurable_const.mul hm)
-      (KernelModel.scaled_mark_finite (f := fun z => L.K (y,z)) (L.levy y) h) u
-  have hc : Integrable (fun z => χ (h * L.K (y,z)) - h * χ (L.K (y,z))) ν :=
-    KernelModel.correction_integrable_of_levy hm (L.levy y) h
-  have he : (∫ z, jumpTerm (u*h) (L.K (y,z)) ∂ν) =
-      (∫ z, jumpTerm u (h * L.K (y,z)) ∂ν) +
-      ↑((∫ z, χ (h * L.K (y,z)) - h * χ (L.K (y,z)) ∂ν) * u) * Complex.I := by
-    rw [← integral_mul_const,← integral_complex_ofReal,← integral_mul_const]
-    refine Eq.trans ?_ (integral_add hj ((hc.mul_const u).ofReal.mul_const Complex.I))
-    apply integral_congr_ae
-    filter_upwards with z
-    have e : phase (u*h) (L.K (y,z)) = phase u (h * L.K (y,z)) := by
-      unfold phase
-      rw [show L.K (y,z)*(u*h) = h*L.K (y,z)*u by ring]
-    simp only [jumpTerm,e,Complex.ofReal_sub,Complex.ofReal_mul]
-    ring
+  have he := jumpTerm_scale hm (L.levy y) h u
   rw [exponent,corrected,he]
   simp only [Complex.ofReal_add,Complex.ofReal_mul,Complex.ofReal_pow]
   ring

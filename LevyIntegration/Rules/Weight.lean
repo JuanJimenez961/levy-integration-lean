@@ -17,8 +17,7 @@ variable {d : ℕ} {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω}
 
 namespace SimpleRule
 
-omit m in
-private theorem divide_test {K : Field d Ω} (hs : ∀ z, |G z| ≤ |(K*H) z|) :
+theorem divide_test {β : Type*} {G H K : β → ℝ} (hs : ∀ z, |G z| ≤ |(K*H) z|) :
     (G/H)*H = G ∧ ∀ z, |(G/H) z| ≤ |K z| := by
   have hz (z) (h : H z = 0) : G z = 0 := by
     have hb := hs z

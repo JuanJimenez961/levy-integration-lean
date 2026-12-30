@@ -459,3 +459,16 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Spatial.Transport.intrinsic_integrable_iff
 #print axioms LevyIntegration.Spatial.Transport.intrinsic_extension_iff
 #print axioms LevyIntegration.Spatial.Transport.intrinsic_process_iff
+
+#print axioms LevyIntegration.JumpKernel.ofMark
+#print axioms LevyIntegration.JumpKernel.scaled_law
+#print axioms LevyIntegration.JumpKernel.scaled_zero
+#print axioms LevyIntegration.LocalTriplet.weighted_rate
+#print axioms LevyIntegration.LocalTriplet.weighted_exponent
+
+#print axioms LevyIntegration.Spatial.Transport.ofKernel_fiberwise
+#print axioms LevyIntegration.Spatial.Transport.ofMeasure_fiberwise
+#print axioms LevyIntegration.Spatial.Transport.Represents.weighted
+#print axioms LevyIntegration.Spatial.Transport.weighted_integrable_iff
+#print axioms LevyIntegration.Spatial.Transport.weighted_mean
+#print axioms LevyIntegration.Spatial.Transport.associativity
