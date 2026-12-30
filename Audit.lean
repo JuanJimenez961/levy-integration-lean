@@ -202,3 +202,10 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.MixedBasis.SolvesExponential.jumps
 #print axioms LevyIntegration.Noise.MixedBasis.SolvesExponential.unique
 #print axioms LevyIntegration.Noise.MixedBasis.exists_unique_doleansDade
+
+#print axioms LevyIntegration.Noise.future_restriction
+#print axioms LevyIntegration.Noise.GaussianWhite.joint_future
+#print axioms LevyIntegration.Noise.GaussianWhite.independent_jump_vector
+#print axioms LevyIntegration.Noise.Isonormal.mixedBasis
+#print axioms LevyIntegration.Noise.MixedBasis.IsIntegral.future_vector
+#print axioms LevyIntegration.Noise.MixedBasis.IsIntegral.phase_future

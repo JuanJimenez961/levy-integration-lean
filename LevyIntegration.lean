@@ -16,3 +16,4 @@ public import LevyIntegration.Calculus
 public import LevyIntegration.Characteristics
 public import LevyIntegration.Fubini
 public import LevyIntegration.StochasticExponential
+public import LevyIntegration.Future
