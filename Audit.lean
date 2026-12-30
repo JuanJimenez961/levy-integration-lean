@@ -214,3 +214,12 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.exists_unique_jump_exponential
 #print axioms LevyIntegration.Noise.GaussianWhite.exists_unique_exponential
 #print axioms LevyIntegration.Noise.GaussianWhite.exists_unique_colored_exponential
+
+#print axioms LevyIntegration.Noise.orthogonal_gridBV
+#print axioms LevyIntegration.Noise.GaussianWhite.Integral.orthogonal
+#print axioms LevyIntegration.Noise.GaussianWhite.IsProcess.orthogonal_marked
+#print axioms LevyIntegration.Noise.MixedBasis.IsIntegral.covariance
+#print axioms LevyIntegration.Noise.MixedBasis.norm_integralL2
+#print axioms LevyIntegration.Noise.MixedBasis.IsProcess.product_martingale
+#print axioms LevyIntegration.Noise.MixedBasis.IsProcess.product_local_martingale
+#print axioms LevyIntegration.Noise.MixedBasis.local_martingale_of_energy
