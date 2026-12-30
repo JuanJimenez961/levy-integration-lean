@@ -408,3 +408,7 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.LevyKernel.levy_khintchine
 #print axioms LevyIntegration.LevyKernel.value_independent
 #print axioms LevyIntegration.LevyKernel.countably_additive
+
+#print axioms LevyIntegration.IndependentSeries.tendsto_ae
+#print axioms LevyIntegration.LevyKernel.countably_additive_ae
+#print axioms LevyIntegration.Source.Triplet.countably_additive_ae
