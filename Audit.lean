@@ -23,12 +23,16 @@ run_cmd do
   logInfo m!"All {sources} project modules are present in the import graph."
   let mut checked : Nat := 0
   let mut exported : Nat := 0
-  for (name, _) in env.constants.toList do
+  for (name, ci) in env.constants.toList do
     let some idx := env.getModuleIdxFor? name | continue
     let owner := env.header.moduleNames[idx.toNat]!
     if (`LevyIntegration).isPrefixOf owner then
-      if let some (.axiomInfo _) := env.find? name then
+      if let .axiomInfo _ := ci then
         throwError "Project axiom {name} in {owner}"
+      if ci.isUnsafe || ci.isPartial then
+        unless [`LevyIntegration.Noise.upper._unsafe_rec,
+                `LevyIntegration.pastGrid._unsafe_rec].contains name do
+          throwError "Unexpected unsafe or partial declaration {name} in {owner}"
       for ax in (← Lean.collectAxioms name) do
         unless [``propext, ``Classical.choice, ``Quot.sound].contains ax do
           throwError "{name} in {owner} depends on {ax}"
