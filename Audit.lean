@@ -344,3 +344,10 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.SimpleRule.IsProcess.doleansDade_formula
 #print axioms LevyIntegration.Noise.SimpleRule.IsProcess.doleansDade_equation
 #print axioms LevyIntegration.Noise.SimpleRule.Regular.exists_unique_doleansDade
+
+#print axioms LevyIntegration.Noise.RealPredictable.exists_localCompensated
+#print axioms LevyIntegration.Noise.LocalCompensated.sub
+#print axioms LevyIntegration.Noise.RealPredictable.reverse_cap
+#print axioms LevyIntegration.Noise.local_marked_criterion
+#print axioms LevyIntegration.Noise.RealPredictable.markedJump_process
+#print axioms LevyIntegration.Noise.RealPredictable.marked_grid

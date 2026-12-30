@@ -24,3 +24,4 @@ public import LevyIntegration.Rules
 public import LevyIntegration.Regularity
 public import LevyIntegration.Color
 public import LevyIntegration.DaniellCalculus
+public import LevyIntegration.Marked
