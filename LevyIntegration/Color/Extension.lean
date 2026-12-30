@@ -18,6 +18,21 @@ variable {W : ξ.GaussianWhite} {κ : Space d → ℝ} {I J : Ω → ℝ} {a : �
 
 namespace GaussianWhite
 
+theorem PairIntegral.tendsto_of_cap_errors {F L : ℕ → Field d Ω} {K : ℕ → Ω → ℝ}
+    (hj : ∀ n, W.PairIntegral (F n) (L n) (I-K n))
+    (h1 : Tendsto (fun n => ξ.daniellMean (F n)) atTop (𝓝 0))
+    (h2 : Tendsto (fun n => capEnergy (L n) P) atTop (𝓝 0)) :
+    TendstoInMeasure P K atTop I := by
+  have hl := h1.add (energyBound_tendsto h2)
+  rw [zero_add] at hl
+  have hu : TendstoInMeasure P (fun n => I-K n) atTop (fun _ => 0) :=
+    in_measure_of_mean (fun n => (hj n).aemeasurable)
+      (tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hl
+        (fun _ => bot_le) (fun n => (hj n).cap_bound))
+  rw [tendstoInMeasure_iff_norm] at hu ⊢
+  intro ε hε
+  simpa only [Pi.sub_apply,sub_zero,norm_sub_rev (I _) (K _ _)] using hu ε hε
+
 theorem PairIntegral.tendsto_colored (hi : W.PairIntegral (a • H) (color κ H) I)
     (hk : Measurable κ) (hκ : Integrable κ) (hp : ξ.Predictable H)
     (hc : Convolvable κ H P) {F : ℕ → Field d Ω} {K : ℕ → Ω → ℝ}
@@ -27,17 +42,9 @@ theorem PairIntegral.tendsto_colored (hi : W.PairIntegral (a • H) (color κ H)
   have hj n := hi.colored_sub hk hp (hf n).1 hc (simple_convolvable hk hκ (hf n)) (hv n)
   simp only [fun n => (W.coloredRule a hk hκ).outerMean_eq (hp.sub (hf n).1)] at ht
   obtain ⟨h1,h2⟩ := (W.colored_mean_tendsto_iff a hk hκ (fun n => H-F n)).mp ht
-  have hl := h1.add (energyBound_tendsto h2)
-  rw [zero_add] at hl
-  have hu : TendstoInMeasure P (fun n => I-K n) atTop (fun _ => 0) := by
-    apply in_measure_of_mean (fun n => (hj n).aemeasurable)
-    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hl
-      (fun _ => bot_le) (fun n => (hj n).cap_bound.trans (add_le_add le_rfl
-        (energyBound_mono (cap_color_le_tested hk (hp.sub (hf n).1)
-          (hc.sub (simple_convolvable hk hκ (hf n)))))))
-  rw [tendstoInMeasure_iff_norm] at hu ⊢
-  intro ε hε
-  simpa only [Pi.sub_apply,sub_zero,norm_sub_rev (I _) (K _ _)] using hu ε hε
+  exact PairIntegral.tendsto_of_cap_errors hj h1
+    (tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2 (fun _ => bot_le)
+      (fun n => cap_color_le_tested hk (hp.sub (hf n).1) (hc.sub (simple_convolvable hk hκ (hf n)))))
 
 theorem PairIntegral.extension_colored (hi : W.PairIntegral (a • H) (color κ H) I)
     (hk : Measurable κ) (hκ : Integrable κ) (hp : ξ.Predictable H)

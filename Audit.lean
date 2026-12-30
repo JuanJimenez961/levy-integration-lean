@@ -292,3 +292,14 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.SimpleRule.Extension.countably_additive
 #print axioms LevyIntegration.Noise.SimpleRule.associativity
 #print axioms LevyIntegration.Noise.GaussianWhite.tested_criterion
+
+#print axioms LevyIntegration.Noise.SimpleRule.IsProcess.associativity
+#print axioms LevyIntegration.Noise.SimpleRule.IsProcess.stopped
+#print axioms LevyIntegration.Noise.SimpleRule.IsProcess.ucp
+#print axioms LevyIntegration.Noise.GaussianWhite.exists_colorLimit
+#print axioms LevyIntegration.Noise.GaussianWhite.signed_completed_iff
+#print axioms LevyIntegration.Noise.GaussianWhite.LocalColorLimit.unique
+#print axioms LevyIntegration.Noise.GaussianWhite.original_process_criterion
+#print axioms LevyIntegration.Noise.GaussianWhite.pure_original_process_criterion
+#print axioms LevyIntegration.Noise.GaussianWhite.original_ito_of_fields
+#print axioms LevyIntegration.Noise.GaussianWhite.exists_unique_original_doleansDade
