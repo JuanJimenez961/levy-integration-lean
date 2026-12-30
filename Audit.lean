@@ -247,3 +247,10 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.GaussianWhite.PairIntegral.covariance
 #print axioms LevyIntegration.Noise.GaussianWhite.pair_fubini_of_envelopes
 #print axioms LevyIntegration.Noise.GaussianWhite.pair_maximal_with_drift
+
+#print axioms LevyIntegration.Source.Gaussian.coord_law
+#print axioms LevyIntegration.Source.Gaussian.covariance_coord
+#print axioms LevyIntegration.Source.Gaussian.operator
+#print axioms LevyIntegration.Source.Gaussian.isonormal
+#print axioms LevyIntegration.Source.Gaussian.continuous_process
+#print axioms LevyIntegration.Source.Gaussian.colored_process
