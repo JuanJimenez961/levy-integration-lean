@@ -1,7 +1,7 @@
 module
 
 public import LevyIntegration.Color.Identification
-public import LevyIntegration.Calculus.Domination
+public import LevyIntegration.Rules.Pathwise
 
 @[expose] public section
 
@@ -18,6 +18,16 @@ variable {d : ℕ} {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω}
 variable {W : ξ.GaussianWhite} {κ : Space d → ℝ} {I J : Ω → ℝ} {a : ℝ}
 
 namespace GaussianWhite
+
+theorem colored_local (W : ξ.GaussianWhite) (a : ℝ) (hk : Measurable κ) (hκ : Integrable κ) :
+    (W.coloredRule a hk hκ).Local := by
+  intro S _ Z hv A ha hz
+  obtain ⟨I,J,hi,hj,rfl⟩ := hv
+  have h1 := ξ.jump_laws.locality hi ξ.jump_laws.zero ha (fun ω hw y => by
+    simp only [Pi.smul_apply,hz ω hw y,smul_zero,Pi.zero_apply])
+  have h2 := W.laws.locality hj W.laws.zero ha (fun ω hw y => by
+    simp [color,spatial,hz ω hw])
+  simpa only [add_zero] using h1.add h2
 
 variable {F : ℕ → Field d Ω}
 
@@ -52,33 +62,15 @@ theorem tested_eventually_zero (ξ : Noise d P) (hk : Measurable κ)
 theorem tested_of_pathDominated (W : ξ.GaussianWhite) (hk : Measurable κ) (hκ : Integrable κ)
     (hp : ξ.Predictable H) (hg : ξ.Predictable G) (hi : TestedIntegrable ξ κ H)
     (hb : PathDominated P G H) : TestedIntegrable ξ κ G := by
-  let D := W.coloredRule 0 hk hκ
-  let F := fun n : ℕ => SimpleRule.clip G ((n:ℝ) • H)
-  have hf n : ξ.Predictable (F n) := SimpleRule.predictable_clip hg (hp.smul _)
-  have hd := W.colored_order_continuous 0 hk hκ
-  have hh := (W.pure_integrable_iff_tested hk hκ hp).mpr hi
-  have hu n : D.DaniellIntegrable (F n) := (hh.smul hd hp (n:ℝ)).mono hd
-    (hp.smul _) (hf n) (fun z => (SimpleRule.clip_le _ _ z).1)
-  apply (W.pure_integrable_iff_tested hk hκ hg).mp
-  refine hd.closed hg hf hu ((W.colored_mean_zero_iff hk hκ _).mpr (tested_eventually_zero ξ hk ?_))
-  filter_upwards [hb.nat] with ω hω
-  obtain ⟨n,hn⟩ := hω
-  filter_upwards [eventually_ge_atTop n] with j hj
-  intro y
-  have he : |G (y,ω)| ≤ |((j:ℝ) • H) (y,ω)| := by
-    refine (hn y).trans ?_
-    simp only [Pi.smul_apply,smul_eq_mul,abs_mul,Nat.abs_cast]
-    exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hj) (abs_nonneg _)
-  simp only [F,Pi.sub_apply,SimpleRule.clip,min_eq_left (abs_le.mp he).2,
-    max_eq_right (abs_le.mp he).1,sub_self]
+  exact (W.pure_integrable_iff_tested hk hκ hg).mp
+    (((W.pure_integrable_iff_tested hk hκ hp).mpr hi).of_pathDominated
+      (W.colored_order_continuous 0 hk hκ) (W.colored_local 0 hk hκ) hp hg hb)
 
 theorem colored_of_pathDominated (W : ξ.GaussianWhite) (a : ℝ)
     (hk : Measurable κ) (hκ : Integrable κ) (hp : ξ.Predictable H) (hg : ξ.Predictable G)
     (hi : (W.coloredRule a hk hκ).DaniellIntegrable H) (hb : PathDominated P G H) :
     (W.coloredRule a hk hκ).DaniellIntegrable G := by
-  obtain ⟨hj,ht⟩ := (W.colored_integrable_iff_tested a hk hκ hp).mp hi
-  exact (W.colored_integrable_iff_tested a hk hκ hg).mpr
-    ⟨hj.of_pathDominated (hp.smul a) (hb.smul a),W.tested_of_pathDominated hk hκ hp hg ht hb⟩
+  exact hi.of_pathDominated (W.colored_order_continuous a hk hκ) (W.colored_local a hk hκ) hp hg hb
 
 end GaussianWhite
 end LevyIntegration.Noise

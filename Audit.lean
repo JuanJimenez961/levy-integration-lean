@@ -312,3 +312,11 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.GaussianWhite.regular
 #print axioms LevyIntegration.Noise.MixedBasis.regular
 #print axioms LevyIntegration.Noise.GaussianWhite.colored_regular
+
+#print axioms LevyIntegration.Projection.analytic
+#print axioms LevyIntegration.Projection.project
+#print axioms LevyIntegration.Noise.SimpleRule.Extension.path_locality
+#print axioms LevyIntegration.Noise.SimpleRule.DaniellIntegrable.of_pathDominated
+#print axioms LevyIntegration.Noise.SimpleRule.DaniellIntegrable.path_limit
+#print axioms LevyIntegration.Noise.SimpleRule.Regular.laws
+#print axioms LevyIntegration.Noise.SimpleRule.IsProcess.stoppedValue
