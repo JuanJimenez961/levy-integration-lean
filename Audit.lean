@@ -381,3 +381,15 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.KernelModel.IsProcess.doleansDade_formula
 #print axioms LevyIntegration.Noise.KernelModel.IsProcess.doleansDade_equation
 #print axioms LevyIntegration.Noise.KernelModel.exists_unique_doleansDade
+
+#print axioms LevyIntegration.Noise.LocalCompensated.tendsto
+#print axioms LevyIntegration.Noise.IsLocalMarkedIntegral.stopped
+#print axioms LevyIntegration.Noise.IsLocalMarkedIntegral.locally_square_martingale
+#print axioms LevyIntegration.Noise.GaussianWhite.IsProcess.joint_local
+#print axioms LevyIntegration.Noise.isJumpCompensator_jumpImage
+
+#print axioms LevyIntegration.Noise.KernelModel.IsProcess.truncated_split
+#print axioms LevyIntegration.Noise.KernelModel.IsProcess.local_square
+#print axioms LevyIntegration.Noise.KernelModel.IsProcess.decomposition
+#print axioms LevyIntegration.Noise.KernelModel.compensator_formula
+#print axioms LevyIntegration.Noise.KernelModel.characteristics
