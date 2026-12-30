@@ -437,6 +437,8 @@ $$
 
 The [lower](LevyIntegration/Gaussian/CellBound.lean) and [upper](LevyIntegration/Gaussian/EnergyMean.lean) estimates yield $L(H)\le100D_W(H)$ and $D_W(H)\le L(H)+\sqrt{2L(H)}$. The [local integral](LevyIntegration/Gaussian/LocalValues.lean) agrees with each stopped integral on the event that the total energy is within the stop level. These stopped values stabilize almost surely.
 
+[An example with infinite expected energy](checks/InfiniteExpectedEnergy.lean) uses a Poisson variable $N$ known at time zero and independent of the Gaussian source. On a fixed box of positive finite volume the field equals $1/\sqrt{\mathbb P(N=n)}$ when $N=n$. Each path has finite energy. Every value of $n$ contributes the same positive amount to the expectation. Lean constructs a unique Daniell value and a continuous local martingale for the field and rules out a representative in the original $L^2$ domain.
+
 For predictable $H,G$ supported on a finite-measure window and partitions into cells $A$ of measure at most $1/(n+1)$, the sums $\sum_A W(1_AH)W(1_AG)$ converge to $\int HG\,d\lambda$. Convergence holds [in $L^1$](LevyIntegration/Gaussian/CellCovariation.lean) under finite expected energies and [in probability](LevyIntegration/Gaussian/CellLocal.lean) under almost surely finite energies. The partitions may be nonnested.
 
 **Spatial coloring.** The same theorem applies to $H*\kappa$ under [`ColorDomain`](LevyIntegration/Variance/Colored/Basic.lean). Domination and approximation in the mean take place after convolution. For [spatial tests](LevyIntegration/Gaussian/Test.lean) the centered Gaussian marginals have variance $t\|\varphi*\kappa\|_2^2$ and
