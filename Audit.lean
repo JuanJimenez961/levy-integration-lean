@@ -235,3 +235,6 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.MomentAssumptions.maximal_small
 #print axioms LevyIntegration.Noise.MomentAssumptions.maximal_power
 #print axioms LevyIntegration.Noise.MixedBasis.maximal_power
+
+#print axioms LevyIntegration.Noise.HasMoment.admissible_iff
+#print axioms LevyIntegration.Noise.MixedBasis.maximal_with_drift
