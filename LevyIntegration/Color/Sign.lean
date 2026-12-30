@@ -1,6 +1,7 @@
 module
 
 public import LevyIntegration.Pair.Bracket
+public import LevyIntegration.Rules.Triangle
 public import LevyIntegration.Gaussian.CellSign
 import all LevyIntegration.Gaussian.CellSign
 import all LevyIntegration.SignMean
@@ -25,26 +26,17 @@ open GaussianWhite
 
 variable (D : ξ.SimpleRule) {n : ℕ} {U : Set (ST d)}
 
-theorem value_zero (h : D.value H I) (hs : ξ.SimpleField H) : D.value 0 0 := by
-  simpa using D.sub hs hs h h
-
-theorem value_add (hs : ξ.SimpleField H) (ht : ξ.SimpleField G)
-    (hi : D.value H I) (hj : D.value G J) : D.value (H+G) (I+J) := by
-  have hz := D.value_zero hi hs
-  simpa only [zero_sub,sub_neg_eq_add] using
-    D.sub hs (ξ.simpleField_zero.sub ht) hi (D.sub ξ.simpleField_zero ht hz hj)
-
 theorem value_sum {ι : Type*} {F : ι → Field d Ω} {Z : ι → Ω → ℝ}
-    (hz : D.value 0 0) (hs : ∀ i, ξ.SimpleField (F i)) (hi : ∀ i, D.value (F i) (Z i))
+    (hs : ∀ i, ξ.SimpleField (F i)) (hi : ∀ i, D.value (F i) (Z i))
     (s : Finset ι) : D.value (∑ i ∈ s, F i) (∑ i ∈ s, Z i) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simpa using hz
+  | empty => simpa using D.value_zero
   | @insert i s h ih =>
     rw [Finset.sum_insert h,Finset.sum_insert h]
-    exact D.value_add (hs i) (ξ.simpleField_finsetSum s (fun j _ => hs j)) (hi i) ih
+    exact D.add (hs i) (ξ.simpleField_finsetSum s (fun j _ => hs j)) (hi i) ih
 
-theorem sign_estimate (hz : D.value 0 0) (C : CellPartition U n) (hs : ξ.SimpleField H)
+theorem sign_estimate (C : CellPartition U n) (hs : ξ.SimpleField H)
     (V : Fin n → Ω → ℝ) (hv : ∀ i, D.value ((Prod.fst ⁻¹' C.cell i).indicator H) (V i)) :
     (∫⁻ ω, min 1 (∑ i, ‖V i ω‖ₑ ^ (2:ℕ)) ∂P) ≤ 100 * D.mean H := by
   apply sign_cap_bound
@@ -56,8 +48,8 @@ theorem sign_estimate (hz : D.value 0 0) (C : CellPartition U n) (hs : ξ.Simple
     unfold F c
     split
     · simpa using hv i
-    simpa using D.sub ξ.simpleField_zero (hs.cell (C.meas i)) hz (hv i)
-  have hu := D.value_sum hz hf hi Finset.univ
+    simpa using D.sub ξ.simpleField_zero (hs.cell (C.meas i)) D.value_zero (hv i)
+  have hu := D.value_sum hf hi Finset.univ
   have he : (fun ω => ∑ i, if s i then V i ω else -V i ω) = ∑ i, c i • V i := by
     funext ω
     rw [Finset.sum_apply]
@@ -67,8 +59,7 @@ theorem sign_estimate (hz : D.value 0 0) (C : CellPartition U n) (hs : ξ.Simple
   rw [← he] at hu
   have hm := ξ.simpleField_finsetSum Finset.univ (fun i _ => hf i)
   refine ⟨aemeasurable_const.min (D.measurable hm hu).eNorm,?_⟩
-  exact le_iSup_of_le _ (le_iSup_of_le hm (le_iSup_of_le (signed_field_dom C s)
-    (le_iSup_of_le _ (le_iSup_of_le hu le_rfl))))
+  exact D.cap_le hm hu (signed_field_dom C s)
 
 end SimpleRule
 
@@ -103,7 +94,7 @@ theorem qsum_bound (hs : ξ.SimpleField H)
     rw [he]
     exact D.sub (hs.restrict_time _) (hs.restrict_time _) (hx _) (hx _)
   refine le_trans (lintegral_mono ?_)
-    (D.sign_estimate (D.value_zero (hx 0) (hs.restrict_time _)) C hs V hv)
+    (D.sign_estimate C hs V hv)
   intro ω
   simp only [qsum,← Fin.sum_univ_eq_sum_range]
   rw [ENNReal.ofReal_sum_of_nonneg (fun _ _ => sq_nonneg _)]

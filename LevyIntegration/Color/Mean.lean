@@ -2,7 +2,7 @@ module
 
 public import LevyIntegration.Color.Rule
 public import LevyIntegration.Gaussian.EnergyMean
-import all LevyIntegration.Mixed.Mean
+import LevyIntegration.Rules.Triangle
 
 @[expose] public section
 
@@ -62,7 +62,7 @@ theorem PairIntegral.cap_bound (hi : W.PairIntegral H G I) :
   obtain ⟨J,K,hj,hk,rfl⟩ := hi
   have hm : AEMeasurable (fun ω => min 1 ‖J ω‖ₑ) P :=
     aemeasurable_const.min (ξ.jump_laws.measurable hj).eNorm
-  refine le_trans (lintegral_mono fun ω => MixedBasis.subadditive_cap (J ω) (K ω)) ?_
+  refine le_trans (lintegral_mono fun ω => SimpleRule.cap_add_le (J ω) (K ω)) ?_
   rw [lintegral_add_left' hm]
   exact add_le_add (ξ.integral_dominated_mean _ _ hj.1 hj.2.1 (fun _ => le_rfl) hj.2)
     (hk.mean_bound.trans (W.mean_le_capped_pathEnergy G))
@@ -110,7 +110,7 @@ theorem jump_mean_le_colored (W : ξ.GaussianWhite) (a : ℝ) (hk : Measurable �
       apply lintegral_mono
       intro ω
       simpa only [Pi.add_apply,add_neg_cancel_right,eNorm_neg] using
-        MixedBasis.subadditive_cap (I ω + J ω) (-J ω)
+        SimpleRule.cap_add_le (I ω + J ω) (-J ω)
     _ ≤ _ := by
       rw [lintegral_add_left' hm]
       exact add_le_add (le_iSup_of_le _ (le_iSup_of_le hs' (le_iSup_of_le hb'

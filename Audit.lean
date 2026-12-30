@@ -285,3 +285,10 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Noise.GaussianWhite.pure_colored_original_iff
 #print axioms LevyIntegration.Noise.GaussianWhite.signed_original_criterion
 #print axioms LevyIntegration.Noise.GaussianWhite.signed_original_iff
+
+#print axioms LevyIntegration.Noise.SimpleRule.OrderContinuousOnSimple.mean_add_le
+#print axioms LevyIntegration.Noise.SimpleRule.DaniellIntegrable.dominated
+#print axioms LevyIntegration.Noise.SimpleRule.Extension.smul
+#print axioms LevyIntegration.Noise.SimpleRule.Extension.countably_additive
+#print axioms LevyIntegration.Noise.SimpleRule.associativity
+#print axioms LevyIntegration.Noise.GaussianWhite.tested_criterion
