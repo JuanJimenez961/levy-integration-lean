@@ -490,3 +490,18 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 #print axioms LevyIntegration.Spatial.Transport.characteristics
 #print axioms LevyIntegration.Spatial.Transport.ito_of_fields
 #print axioms LevyIntegration.Spatial.Transport.exists_unique_doleansDade
+
+#print axioms LevyIntegration.Noise.KernelModel.Truncation.integral
+#print axioms LevyIntegration.Noise.KernelModel.fubini
+#print axioms LevyIntegration.Noise.KernelModel.local_fubini
+#print axioms LevyIntegration.Noise.KernelModel.integral_of_bounded
+#print axioms LevyIntegration.Noise.KernelModel.fubini_of_bounded
+#print axioms LevyIntegration.Noise.KernelModel.fubini_of_envelope
+#print axioms LevyIntegration.Noise.KernelModel.daniell_fubini
+
+#print axioms LevyIntegration.Noise.LocalCompensated.change_truncation
+#print axioms LevyIntegration.Noise.MixedBasis.fubini_of_admissible
+
+#print axioms LevyIntegration.Spatial.Transport.Represents.fubini_of_envelope
+#print axioms LevyIntegration.Spatial.Transport.Represents.daniell_fubini
+#print axioms LevyIntegration.Spatial.Transport.fubini_of_envelope

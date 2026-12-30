@@ -33,16 +33,16 @@ def HasFubini (ρ : Measure α) (P : Measure Ω)
     Q (fun p => ∫ a, H a p ∂ρ) (fun ω => ∫ a, I a ω ∂ρ)
 
 private theorem recover {K : Field d Ω} {G : ℕ → Field d Ω} {I : ℕ → Ω → ℝ}
-    (laws : ξ.IntegralLaws Q) {cost : ℝ → ℝ≥0∞}
-    (hc : ∀ {F J}, Q F J → ∀ᵐ ω ∂P, (∫⁻ y, cost (F (y,ω)) ∂base d) ≠ ∞)
-    (hx : ∀ {F}, ξ.Predictable F → (∀ᵐ ω ∂P, (∫⁻ y, cost (F (y,ω)) ∂base d) ≠ ∞) →
+    (laws : ξ.IntegralLaws Q) {cost : ST d × Ω → ℝ → ℝ≥0∞}
+    (hc : ∀ {F J}, Q F J → ∀ᵐ ω ∂P, (∫⁻ y, cost (y,ω) (F (y,ω)) ∂base d) ≠ ∞)
+    (hx : ∀ {F}, ξ.Predictable F → (∀ᵐ ω ∂P, (∫⁻ y, cost (y,ω) (F (y,ω)) ∂base d) ≠ ∞) →
       ∃ J, Q F J)
     (hp : ξ.Predictable K) (hm : ∀ n, MeasurableSet (A n))
     (ha : ∀ᵐ ω ∂P, ∀ᶠ n in atTop, ω ∈ A n)
     (he : ∀ n, ∀ ω ∈ A n, ∀ y, G n (y,ω) = K (y,ω))
     (hi : ∀ n, Q (G n) (I n)) :
     Q K (fun ω => liminf (fun n => I n ω) atTop) := by
-  have hf : ∀ᵐ ω ∂P, (∫⁻ y, cost (K (y,ω)) ∂base d) ≠ ∞ := by
+  have hf : ∀ᵐ ω ∂P, (∫⁻ y, cost (y,ω) (K (y,ω)) ∂base d) ≠ ∞ := by
     filter_upwards [ha,ae_all_iff.mpr fun n => hc (hi n)] with ω hω h
     obtain ⟨n,hn⟩ := hω.exists
     simpa only [he n ω hn] using h n
@@ -52,10 +52,10 @@ private theorem recover {K : Field d Ω} {G : ℕ → Field d Ω} {I : ℕ → �
   filter_upwards [ha,ae_all_iff.mpr hg] with ω hω h
   exact (tendsto_const_nhds.congr' (hω.mono fun n hn => (h n hn).symm)).liminf_eq.symm
 
-theorem IntegralLaws.local_fubini [SFinite ρ] (laws : ξ.IntegralLaws Q)
-    {cost : ℝ → ℝ≥0∞}
-    (hc : ∀ {F J}, Q F J → ∀ᵐ ω ∂P, (∫⁻ y, cost (F (y,ω)) ∂base d) ≠ ∞)
-    (hx : ∀ {F}, ξ.Predictable F → (∀ᵐ ω ∂P, (∫⁻ y, cost (F (y,ω)) ∂base d) ≠ ∞) →
+theorem IntegralLaws.local_fubini_field [SFinite ρ] (laws : ξ.IntegralLaws Q)
+    {cost : ST d × Ω → ℝ → ℝ≥0∞}
+    (hc : ∀ {F J}, Q F J → ∀ᵐ ω ∂P, (∫⁻ y, cost (y,ω) (F (y,ω)) ∂base d) ≠ ∞)
+    (hx : ∀ {F}, ξ.Predictable F → (∀ᵐ ω ∂P, (∫⁻ y, cost (y,ω) (F (y,ω)) ∂base d) ≠ ∞) →
       ∃ J, Q F J)
     (hp : ξ.JointPredictable H) (hm : ∀ n, MeasurableSet (A n))
     (ha : ∀ᵐ ω ∂P, ∀ᶠ n in atTop, ω ∈ A n)
@@ -87,6 +87,17 @@ theorem IntegralLaws.local_fubini [SFinite ρ] (laws : ξ.IntegralLaws Q)
     filter_upwards [ha,ae_all_iff.mpr hb] with ω hω h
     apply Tendsto.liminf_eq
     exact tendsto_const_nhds.congr' (hω.mono fun n hn => (integral_congr_ae (h n hn)).symm)
+
+theorem IntegralLaws.local_fubini [SFinite ρ] (laws : ξ.IntegralLaws Q)
+    {cost : ℝ → ℝ≥0∞}
+    (hc : ∀ {F J}, Q F J → ∀ᵐ ω ∂P, (∫⁻ y, cost (F (y,ω)) ∂base d) ≠ ∞)
+    (hx : ∀ {F}, ξ.Predictable F → (∀ᵐ ω ∂P, (∫⁻ y, cost (F (y,ω)) ∂base d) ≠ ∞) →
+      ∃ J, Q F J)
+    (hp : ξ.JointPredictable H) (hm : ∀ n, MeasurableSet (A n))
+    (ha : ∀ᵐ ω ∂P, ∀ᶠ n in atTop, ω ∈ A n)
+    (he : ∀ n, ∀ ω ∈ A n, ∀ a y, V n a (y,ω) = H a (y,ω))
+    (hi : ∀ n, HasFubini ρ P Q (V n)) : HasFubini ρ P Q H :=
+  laws.local_fubini_field (cost := fun _ => cost) hc hx hp hm ha he hi
 
 variable [SFinite ρ] {r : ℝ → ℝ} {W : ξ.GaussianWhite} {B : ξ.MixedBasis}
 

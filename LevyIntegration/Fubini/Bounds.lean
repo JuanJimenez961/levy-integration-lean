@@ -19,7 +19,7 @@ variable {α : Type*} [ma : MeasurableSpace α] {ρ : Measure α}
 
 variable {K D : Field d Ω} {F L : MarkField d Ω} {I : Ω → ℝ}
 
-private theorem split_bound (x y : ℝ) :
+theorem truncation_split_bound (x y : ℝ) :
     (min 1 |x+y|)^2 + |above 0 (x+y)| ≤ 4 * (x^2 + |y|) := by
   have h := abs_add_le x y
   by_cases hu : |x+y| ≤ 1
@@ -53,7 +53,7 @@ theorem split_bounds (hp : ξ.Predictable K) (he : jump K = F+L)
   have h (p : Ω × Mark d) : (min 1 |jump K p.1 p.2|)^2 +
       |above 0 (jump K p.1 p.2)| ≤ 4 * (F p.1 p.2 ^ 2 + |L p.1 p.2|) := by
     rw [he]
-    exact split_bound _ _
+    exact truncation_split_bound _ _
   have ht : Integrable (uncurry (retain (jump K) 0)) (P.prod ξ.intensity) := by
     refine hb.mono' (hp.jump.truncate 0).measurable.aestronglyMeasurable
       (ae_of_all _ fun p => ?_)
@@ -86,7 +86,7 @@ theorem split_moment (hp : ξ.Predictable K) (he : jump K = F+L)
       ((measurable_const.min (continuous_abs.measurable.comp hp.jump.measurable)).pow_const (2:ℕ)).aestronglyMeasurable
       (ae_of_all _ fun p => ?_)
     simp only [f,he,Pi.add_apply,Real.norm_of_nonneg (sq_nonneg _)]
-    exact (le_add_of_nonneg_right (abs_nonneg _)).trans (split_bound _ _)
+    exact (le_add_of_nonneg_right (abs_nonneg _)).trans (truncation_split_bound _ _)
   filter_upwards [hi.prod_right_ae] with ω hω
   have h := hω.hasFiniteIntegral
   have hm : Measurable (fun z => f (ω,z)) :=

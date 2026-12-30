@@ -31,3 +31,4 @@ public import LevyIntegration.Randomization
 public import LevyIntegration.Spatial
 public import LevyIntegration.SpatialDaniell
 public import LevyIntegration.SpatialCalculus
+public import LevyIntegration.KernelFubini
