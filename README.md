@@ -280,7 +280,7 @@ For a nonnegative representative of $R$ with $Q_2(R)\lt \infty$, [`RealPredictab
 
 ```math
 J_t=\int_{(0,t]}(R-\log(1+R))\,dN,\qquad
-Y_t=e^{M_t-J_t}=e^{M_t}\prod_{0<s\le t}(1+\Delta M_s)e^{-\Delta M_s}.
+Y_t=e^{M_t-J_t}=e^{M_t}\prod_{0\lt s\le t}(1+\Delta M_s)e^{-\Delta M_s}.
 ```
 
 The product converges absolutely and $Y_s=Y_{s-}(1+\Delta M_s)$ for $s\gt 0$. The [logarithmic bound](LevyIntegration/DoleansDade/Basic.lean) is $0\le x-\log(1+x)\le x^2/2$ for $x\ge0$. When $Q_1(R)\lt \infty$ as well, the [log–Poisson identity](LevyIntegration/DoleansDade/Log.lean) gives $`Y_t=\exp(\int_{(0,t]}\log(1+R)\,dN-\int_{(0,t]}R\,d\mu)`$ simultaneously for all $t$.
@@ -304,7 +304,7 @@ For $Q_1(R)\lt \infty$, [`RealPredictable.ito_finiteVariation`](LevyIntegration/
 v(T,X_T)-v(0,X_0)
 &=\int_0^T v_s(s,X_{s-})\,ds
 +\int_{(0,T]}v_x(s,X_{s-})R\,d\widetilde N
-\\ &\quad+\sum_{0<s\le T}\big[v(s,X_s)-v(s,X_{s-})-v_x(s,X_{s-})\Delta X_s\big].
+\\ &\quad+\sum_{0\lt s\le T}\big[v(s,X_s)-v(s,X_{s-})-v_x(s,X_{s-})\Delta X_s\big].
 \end{aligned}
 ```
 
@@ -317,7 +317,7 @@ For $Q_2(R)\lt \infty$, [`RealPredictable.exists_ito_jumps`](LevyIntegration/Ito
 [**Scalar process formula.**](LevyIntegration/Ito/Local.lean) For every fixed $f\in C^2(\mathbb R)$, `RealPredictable.ito_C2` gives, on one event of probability one for all $t\ge0$,
 
 ```math
-f(M_t)-f(M_0)=I_t+\sum_{0<s\le t}\big[f(M_s)-f(M_{s-})-f'(M_{s-})\Delta M_s\big],
+f(M_t)-f(M_0)=I_t+\sum_{0\lt s\le t}\big[f(M_s)-f(M_{s-})-f'(M_{s-})\Delta M_s\big],
 \qquad I_t=\int_{(0,t]} f'(M_{s-})R\,d\widetilde N.
 ```
 
@@ -332,7 +332,7 @@ Fix $T\gt 0$ and a finite-dimensional càdlàg process $X$ with measurable value
 On the uniform grid, compare the sums of $\Delta_k X^i\Delta_k X^j$ over each interval $(a,b]$ between nodes with
 
 ```math
-C^{ij}_b-C^{ij}_a+\sum_{a<s\le b}\Delta X^i_s\Delta X^j_s.
+C^{ij}_b-C^{ij}_a+\sum_{a\lt s\le b}\Delta X^i_s\Delta X^j_s.
 ```
 
 Suppose the [maximum absolute error](LevyIntegration/Ito/Nodes.lean) over all coordinates and pairs of nodes tends to zero in probability. For any $f\in C^2(\mathbb R^m)$, [`RawCovariationInMeasure.ito`](LevyIntegration/Ito/RawProbability.lean) constructs $I_T$ as the limit in probability of the left sums $\sum_k Df(X_{t_k})\Delta_k X$ and proves almost surely
@@ -341,7 +341,7 @@ Suppose the [maximum absolute error](LevyIntegration/Ito/Nodes.lean) over all co
 \begin{aligned}
  f(X_T)-f(X_0)
  &= I_T+\frac12\sum_{i,j}\int_{(0,T]}\partial_{ij}f(X_{s-})\,dC^{ij}_s
- \\ &\quad+\sum_{0<s\le T}
+ \\ &\quad+\sum_{0\lt s\le T}
  \big[f(X_s)-f(X_{s-})-Df(X_{s-})\Delta X_s\big].
 \end{aligned}
 ```
@@ -440,7 +440,7 @@ example {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
 ```math
 H\text{ is approximable in the Gaussian Daniell mean}
-\iff \exists I,\ \operatorname{Extension}_W(H,I)
+\iff \exists I,\ \mathrm{Extension}_W(H,I)
 \iff E_H<\infty\quad\text{a.s.}
 ```
 
