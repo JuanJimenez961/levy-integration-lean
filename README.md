@@ -1,4 +1,6 @@
-# Lévy integration in Lean · v1.1
+# Lévy integration in Lean · v1.1.0
+
+[![Zenodo DOI 10.5281/zenodo.25817230 (v1.1.0)](https://zenodo.org/badge/DOI/10.5281/zenodo.25817230.svg)](https://doi.org/10.5281/zenodo.25817230)
 
 **Juan J. Jiménez** · [Verified Lean sources (`a456ebd`)](https://github.com/JuanJimenez961/levy-integration-lean/tree/a456ebd6185c6af815bab5330da5945aa80fa14c) · [Changes since v1.0.0](https://github.com/JuanJimenez961/levy-integration-lean/compare/v1.0.0...a456ebd6185c6af815bab5330da5945aa80fa14c)
 
@@ -591,7 +593,7 @@ The labels above point to the specific results compared with Lean. Where a prepr
 
 ### Citing the formalization
 
-**Juan J. Jiménez.** *Lévy integration in Lean*, v1.1. Lean 4 software, 2026. [Verified source revision `a456ebd`](https://github.com/JuanJimenez961/levy-integration-lean/tree/a456ebd6185c6af815bab5330da5945aa80fa14c).
+**Juan J. Jiménez.** *Lévy integration in Lean*, v1.1.0. Lean 4 software, Zenodo, 2026. [10.5281/zenodo.25817230](https://doi.org/10.5281/zenodo.25817230). [Verified source revision `a456ebd`](https://github.com/JuanJimenez961/levy-integration-lean/tree/a456ebd6185c6af815bab5330da5945aa80fa14c).
 
 For **v1.0.0**, use the Zenodo DOI [10.5281/zenodo.25430055](https://doi.org/10.5281/zenodo.25430055). Include the release or commit you used, as requested in [CITATION.cff](CITATION.cff). Please cite the underlying mathematical sources above for the results you use.
 
